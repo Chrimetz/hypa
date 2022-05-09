@@ -5,6 +5,7 @@
 #include "parser_tools.h"
 
 #include <regex>
+#include <iostream>
 
 /**
  * \brief Removes spaces and tabs in front of other characters
@@ -35,27 +36,31 @@ bool IsDirective(const std::string &line) {
   return std::regex_match(line, std::regex("\\..*"));
 }
 
+bool HandleDirective(const std::string &line, const std::string &directive, std::string &storage) {
+  std::smatch match;
+  if (std::regex_search(line, match, std::regex("\\." + directive + " "))) {
+	storage = match.suffix();
+	return true;
+  } else {
+	return false;
+  }
+}
+
 void HandleLine(const std::string &line, PtxProgram &ptx) {
   if (IsDirective(line)) {
-    // Handle version directive
-    std::smatch version;
-    if (std::regex_search(line, version, std::regex("\\.version "))) {
-      ptx.version_ = version.suffix();
-    }
-    // Handle target directive
-    std::smatch target;
-    if (std::regex_search(line, target, std::regex("\\.target "))) {
-      ptx.target_ = target.suffix();
-    }
-    // Handle address size directive
-    std::smatch address_size;
-    if (std::regex_search(line, address_size, std::regex("\\.address_size "))) {
-      ptx.address_size_ = address_size.suffix();
-    }
+	if (HandleDirective(line, "version", ptx.version_) || HandleDirective(line, "target", ptx.target_)
+		|| HandleDirective(line, "address_size", ptx.address_size_)) {
+	  return;
+	}
   } else {
-    std::smatch m;
-    std::regex_search(line, m, std::regex("[a-zA-Z]+"));
-    ptx.AddInstruction(1);
+	std::smatch m;
+	std::regex_search(line, m, std::regex("[a-zA-Z]+"));
+
+	if (m.size() == 1) {
+	  std::cout << "Match: " << m[0] << "\n";
+	  std::string instruction = m[0];
+	  ptx.AddInstruction(1);
+	}
   }
 }
 
