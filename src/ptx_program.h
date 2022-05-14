@@ -2,11 +2,13 @@
 // Created by torben on 20.04.22.
 //
 
-#ifndef PTX_ANALYZER_SRC_PTX_PROGRAM_H_
-#define PTX_ANALYZER_SRC_PTX_PROGRAM_H_
+#ifndef PTX_ANALYSER_SRC_PTX_PROGRAM_H_
+#define PTX_ANALYSER_SRC_PTX_PROGRAM_H_
 
 #include <string>
-#include <list>
+#include <vector>
+
+#include "ptx_part.h"
 
 class PtxProgram {
  public:
@@ -16,10 +18,12 @@ class PtxProgram {
   int instructions_ = 0;
   int weighted_instructions_ = 0;
   int threads_ = 0;
-  std::list<std::string> i_list_;
+  std::vector<PtxPart> parts_;
 
-  void AddInstruction(int weight);
+  void AddInstruction(const PtxInstruction& i);
+  void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
+  unsigned int GetInstructionsAllThreads();
 };
 
-#endif //PTX_ANALYZER_SRC_PTX_PROGRAM_H_
+#endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_
 

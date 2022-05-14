@@ -1,21 +1,35 @@
 cmake_minimum_required(VERSION 3.21)
-project(ptx_parser)
+project(ptx_analyser)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Werror -Wextra)
 
-add_executable(ptx_parser src/ptx_program.h src/ptx_program.cc src/parser_tools.h src/parser_tools.cc src/main.cc)
+set(SOURCES
+        src/ptx_instruction.cc src/ptx_instruction.h
+        src/ptx_program.cc src/ptx_program.h
+        src/parser_tools.cc src/parser_tools.h
+        src/ptx_part.cc src/ptx_part.h)
 
-if(CMAKE_PROJECT_NAME STREQUAL ptx_parser AND BUILD_TESTS)
+add_executable(ptx_analyser ${SOURCES} src/main.cc)
+
+if(CMAKE_PROJECT_NAME STREQUAL ptx_analyser AND BUILD_TESTS)
     enable_testing()
-    add_executable(test_ptx_parser src/ptx_program.h src/ptx_program.cc src/parser_tools.h src/parser_tools.cc test/main_test.cc)
+    add_executable(test_ptx_analyser ${SOURCES} test/main_test.cc)
 
     add_test(NAME IsComment
-            COMMAND test_ptx_parser 0
+            COMMAND test_ptx_analyser 0
             WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
-
     add_test(NAME Trim
-            COMMAND test_ptx_parser 1
+            COMMAND test_ptx_analyser 1
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME IsDirective
+            COMMAND test_ptx_analyser 2
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME IsLabel
+            COMMAND test_ptx_analyser 3
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME RemoveCommas
+            COMMAND test_ptx_analyser 4
             WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
 endif()
 

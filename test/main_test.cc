@@ -36,10 +36,57 @@ void TestTrim() {
   assert(s5 == "ewnwoenf");
 }
 
+void TestIsDirective() {
+  std::string s1 = ".ajwiofew";
+  std::string s2 = "fjaiofjwe";
+  std::string s3 = ".enfaew:fea";
+  std::string s4 = "mv.asjdfe.";
+
+  assert(IsDirective(s1));
+  assert(!IsDirective(s2));
+  assert(IsDirective(s3));
+  assert(!IsDirective(s4));
+}
+
+void TestIsLabel() {
+  std::string s1 = "jgn:";
+  std::string s2 = "label";
+  std::string s3 = "label: mv rd,rs1,rs2";
+  std::string s4 = "mv.f32 rd,rs1,rs2";
+
+  assert(IsLabel(s1));
+  assert(!IsLabel(s2));
+  assert(IsLabel(s3));
+  assert(!IsLabel(s4));
+}
+
+void TestRemoveCommas() {
+  std::string s1 = ",ane of iewaff";
+  std::string s2 = ",as,e,oafedfa";
+  std::string s3 = "aeofn, ,wRdf";
+  std::string s4 = "\t aek,fjwan";
+  std::string s5 = " \tewnwoenf,,";
+
+  RemoveCommas(s1);
+  RemoveCommas(s2);
+  RemoveCommas(s3);
+  RemoveCommas(s4);
+  RemoveCommas(s5);
+
+  assert(s1 == "ane of iewaff");
+  assert(s2 == "aseoafedfa");
+  assert(s3 == "aeofn wRdf");
+  assert(s4 == "\t aekfjwan");
+  assert(s5 == " \tewnwoenf");
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     TestIsComment();
     TestTrim();
+    TestIsDirective();
+    TestIsLabel();
+    TestRemoveCommas();
 
 	return 0;
   }
@@ -48,6 +95,12 @@ int main(int argc, char *argv[]) {
     TestIsComment();
   } else if (strcmp(argv[1], "1") == 0) {
     TestTrim();
+  } else if (strcmp(argv[1], "2") == 0) {
+    TestIsDirective();
+  } else if (strcmp(argv[1], "3") == 0) {
+    TestIsLabel();
+  } else if (strcmp(argv[1], "4") == 0) {
+    TestRemoveCommas();
   }
 
   return 0;
