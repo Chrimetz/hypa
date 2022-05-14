@@ -17,7 +17,7 @@ std::string &Trim(std::string &s) {
   return s;
 }
 
-std::string RemoveCommas(std::string s) {
+std::string &RemoveCommas(std::string &s) {
   for (size_t i=0; i<s.length(); i++) {
     if (s[i] == ',') {
       s.erase(i, 1);
@@ -87,7 +87,8 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
       std::cout << "l: " << vector_z.size() << " z: " << std::stoi(RemoveCommas(static_cast<std::string>(vector_z[0]))) << std::endl;
       std::cout << "-----------" << std::endl;*/
 
-      ptx.InitializeNewPart(std::stoi(vector_x[0]), std::stoi(RemoveCommas(static_cast<std::string>(vector_y[0]))), std::stoi(RemoveCommas(static_cast<std::string>(vector_z[0]))));
+      ptx.InitializeNewPart(std::stoi(vector_x[0]), std::stoi(RemoveCommas((std::string &) vector_y[0])), std::stoi(RemoveCommas(
+		  (std::string &) vector_z[0])));
     }
   } else if (IsLabel(line)) {
   } else {
