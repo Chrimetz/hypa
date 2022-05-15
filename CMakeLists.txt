@@ -2,7 +2,10 @@ cmake_minimum_required(VERSION 3.21)
 project(ptx_analyser)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Werror -Wextra)
+
+if(DEBUG)
+    add_compile_options(-g -Wall -Werror -Wextra)
+endif()
 
 set(SOURCES
         src/ptx_instruction.cc src/ptx_instruction.h
