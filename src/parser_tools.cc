@@ -101,6 +101,8 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
       // std::cout << "Match: " << m[0] << "\n";
       PtxInstruction i(line, m[0]);
       ptx.AddInstruction(i);
+    } else {
+      // std::cout << "Instruction not found: " << line << std::endl;
     }
   }
 }

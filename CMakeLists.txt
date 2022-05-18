@@ -11,7 +11,8 @@ set(SOURCES
         src/ptx_instruction.cc src/ptx_instruction.h
         src/ptx_program.cc src/ptx_program.h
         src/parser_tools.cc src/parser_tools.h
-        src/ptx_part.cc src/ptx_part.h)
+        src/ptx_part.cc src/ptx_part.h
+        src/instruction_type.h)
 
 add_executable(ptx_analyser ${SOURCES} src/main.cc)
 

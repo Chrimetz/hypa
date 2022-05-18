@@ -7,14 +7,14 @@
 void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << std::endl;
 
-  for (const PtxPart& p : pp.parts_) {
+  /*for (const PtxPart& p : pp.parts_) {
     std::cout << "New Part" << std::endl;
     for (const PtxInstruction& i : p.instructions_) {
       std::cout << i.name_ << std::endl;
     }
     std::cout << std::endl;
   }
-  std::cout << std::endl;
+  std::cout << std::endl;*/
 
   std::cout << "Filename: " << filename << std::endl;
   std::cout << "PTX Version: " << pp.version_ << std::endl;
@@ -28,7 +28,8 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
 
   std::cout << "CTAs: " << pp.parts_.size() << std::endl;
   std::cout << "Thread Count: " << pp.threads_ << std::endl;
-  std::cout << "Instructions in all Threads: " << pp.GetInstructionsAllThreads() << std::endl;
+  std::cout << "Total Number of Floating Point Instructions: " << pp.GetTotalFPI() << std::endl;
+  std::cout << "Total Number of Instructions: " << pp.GetInstructionsAllThreads() << std::endl;
 }
 
 void write_to_tex(const std::string &filename, PtxProgram &pp) {

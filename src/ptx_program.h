@@ -23,6 +23,7 @@ class PtxProgram {
   void AddInstruction(const PtxInstruction& i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
   unsigned int GetInstructionsAllThreads();
+  unsigned int GetTotalFPI();
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

@@ -7,10 +7,14 @@
 
 #include <string>
 
+#include "instruction_type.h"
+
 class PtxInstruction {
   std::string raw_line_;
  public:
   std::string name_;
+  InstructionType type_;
+  unsigned int bit_width_;
 
   PtxInstruction(std::string line, std::string name);
 

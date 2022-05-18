@@ -16,14 +16,29 @@ void PtxProgram::AddInstruction(const PtxInstruction& i) {
 
 void PtxProgram::InitializeNewPart(unsigned int x, unsigned int y, unsigned int z) {
   threads_ += x*y*z;
-  parts_.emplace_back(x, y, z);
+  PtxPart p = PtxPart(x,y,z);
+  parts_.push_back(p);
 }
 
 unsigned int PtxProgram::GetInstructionsAllThreads() {
   unsigned int count = 0;
 
-  for (const PtxPart& e : parts_) {
+  for (const PtxPart &e : parts_) {
     count += (e.instructions_.size() * e.threads_);
+  }
+
+  return count;
+}
+
+unsigned int PtxProgram::GetTotalFPI() {
+  unsigned int count = 0;
+
+  for (const PtxPart &e : parts_) {
+    for (const PtxInstruction &i : e.instructions_) {
+      if (i.type_ == kFloatingPoint) {
+        count += e.threads_;
+      }
+    }
   }
 
   return count;
