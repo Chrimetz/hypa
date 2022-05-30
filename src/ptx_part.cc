@@ -9,6 +9,10 @@ PtxPart::PtxPart(unsigned int x, unsigned int y, unsigned int z) {
 }
 
 void PtxPart::AddInstruction(const PtxInstruction& instruction) {
-  instructions_.push_back(instruction);
+  blocks_[currentBlock_].push_back(instruction);
+}
+
+void PtxPart::InitializeNewBlock() {
+  ++currentBlock_;
 }
 

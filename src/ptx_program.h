@@ -22,6 +22,7 @@ class PtxProgram {
 
   void AddInstruction(const PtxInstruction& i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
+  void InitializeNewBlock();
   unsigned int GetInstructionsAllThreads();
   unsigned int GetTotalFPI();
 };

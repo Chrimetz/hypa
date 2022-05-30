@@ -30,6 +30,17 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << "Thread Count: " << pp.threads_ << std::endl;
   std::cout << "Total Number of Floating Point Instructions: " << pp.GetTotalFPI() << std::endl;
   std::cout << "Total Number of Instructions: " << pp.GetInstructionsAllThreads() << std::endl;
+
+  for (const PtxPart &p: pp.parts_) {
+    std::cout << "New Part\n";
+    for (const auto &[key, value] : p.blocks_) {
+      std::cout << "New Block: " << key << std::endl;
+      for (const PtxInstruction &i : value) {
+        std::cout << i.name_ << " - ";
+      }
+      std::cout << std::endl;
+    }
+  }
 }
 
 void write_to_tex(const std::string &filename, PtxProgram &pp) {

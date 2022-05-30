@@ -28,7 +28,7 @@ PtxInstruction::PtxInstruction(std::string line, std::string name) {
       }
     }
   } else {
-    // std::cout << "type: not found: " << line << std::endl;
+    // std::cout << "type not found: " << line << std::endl;
   }
 
   raw_line_ = std::move(line);

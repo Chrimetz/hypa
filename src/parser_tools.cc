@@ -93,6 +93,7 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
       ptx.InitializeNewPart(std::stoi(vector_x[0]), std::stoi(RemoveCommas(y)), std::stoi(RemoveCommas(z)));
     }
   } else if (IsLabel(line)) {
+    ptx.InitializeNewBlock();
   } else {
     std::smatch m;
     std::regex_search(line, m, std::regex("[a-zA-Z]+"));

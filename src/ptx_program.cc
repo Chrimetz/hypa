@@ -20,11 +20,17 @@ void PtxProgram::InitializeNewPart(unsigned int x, unsigned int y, unsigned int 
   parts_.push_back(p);
 }
 
+void PtxProgram::InitializeNewBlock() {
+  parts_[parts_.size()-1].InitializeNewBlock();
+}
+
 unsigned int PtxProgram::GetInstructionsAllThreads() {
   unsigned int count = 0;
 
   for (const PtxPart &e : parts_) {
-    count += (e.instructions_.size() * e.threads_);
+    for (const auto& [key, value] : e.blocks_) {
+      count += (value.size() * e.threads_);
+    }
   }
 
   return count;
@@ -34,9 +40,11 @@ unsigned int PtxProgram::GetTotalFPI() {
   unsigned int count = 0;
 
   for (const PtxPart &e : parts_) {
-    for (const PtxInstruction &i : e.instructions_) {
-      if (i.type_ == kFloatingPoint) {
-        count += e.threads_;
+    for (const auto& [key, value] : e.blocks_) {
+      for (const PtxInstruction &i : value) {
+        if (i.type_ == kFloatingPoint) {
+          count += e.threads_;
+        }
       }
     }
   }
