@@ -25,6 +25,7 @@ class PtxProgram {
   void InitializeNewBlock();
   unsigned int GetInstructionsAllThreads();
   unsigned int GetTotalFPI();
+  unsigned int GetCTACount() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

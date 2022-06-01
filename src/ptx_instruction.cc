@@ -6,12 +6,24 @@
 #include "instruction_type.h"
 
 #include <utility>
-#include <regex>
+
+#if BOOST
+	#include <boost/regex.hpp>
+#else
+	#include <regex>
+#endif
+
 #include <iostream>
 
 PtxInstruction::PtxInstruction(std::string line, std::string name) {
+  // type
+#if BOOST
+  boost::smatch type;
+  if (boost::regex_search(line, type, boost::regex(".[a-z][0-9][0-9] "))) {
+#else
   std::smatch type;
   if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
+#endif
     if (type[0].str().substr(1,3) == "f32") {
       bit_width_ = 32;
       if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
@@ -30,6 +42,8 @@ PtxInstruction::PtxInstruction(std::string line, std::string name) {
   } else {
     // std::cout << "type not found: " << line << std::endl;
   }
+
+  // register
 
   raw_line_ = std::move(line);
   name_ = std::move(name);

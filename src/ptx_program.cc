@@ -52,3 +52,7 @@ unsigned int PtxProgram::GetTotalFPI() {
   return count;
 }
 
+unsigned int PtxProgram::GetCTACount() const {
+  return parts_.size();
+}
+

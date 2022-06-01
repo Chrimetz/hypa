@@ -7,6 +7,14 @@ if(DEBUG)
     add_compile_options(-g -Wall -Werror -Wextra)
 endif()
 
+if (VERBOSE)
+    add_compile_definitions(VERBOSE=1)
+endif()
+
+if (BOOST)
+    add_compile_definitions(BOOST=1)
+endif()
+
 set(SOURCES
         src/ptx_instruction.cc src/ptx_instruction.h
         src/ptx_program.cc src/ptx_program.h

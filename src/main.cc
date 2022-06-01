@@ -26,11 +26,12 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << "Weighted Instructions written in PTX File: " << pp.weighted_instructions_ << std::endl;
   std::cout << std::endl;
 
-  std::cout << "CTAs: " << pp.parts_.size() << std::endl;
+  std::cout << "CTAs: " << pp.GetCTACount() << std::endl;
   std::cout << "Thread Count: " << pp.threads_ << std::endl;
   std::cout << "Total Number of Floating Point Instructions: " << pp.GetTotalFPI() << std::endl;
   std::cout << "Total Number of Instructions: " << pp.GetInstructionsAllThreads() << std::endl;
 
+  #ifdef VERBOSE
   for (const PtxPart &p: pp.parts_) {
     std::cout << "New Part\n";
     for (const auto &[key, value] : p.blocks_) {
@@ -41,6 +42,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
       std::cout << std::endl;
     }
   }
+  #endif
 }
 
 void write_to_tex(const std::string &filename, PtxProgram &pp) {
@@ -57,7 +59,7 @@ void write_to_tex(const std::string &filename, PtxProgram &pp) {
   tex_file << "PTX Address Size&" << pp.address_size_ << "\\\\\n";
   tex_file << "Instructions written in PTX File&" << pp.instructions_ << "\\\\\n";
   tex_file << "Weighted Instructions written in PTX File&" << pp.weighted_instructions_ << "\\\\\n";
-  tex_file << "CTAs&" << pp.parts_.size() << "\\\\\n";
+  tex_file << "CTAs&" << pp.GetCTACount() << "\\\\\n";
   tex_file << "Thread Count&" << pp.threads_ << "\\\\\n";
   tex_file << "Instructions in all Threads&" << pp.GetInstructionsAllThreads() << "\\\\\n";
 
@@ -94,7 +96,7 @@ void HandleFilename(const std::string &filename) {
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-	HandleFilename("../resources/module_0000.ptx");
+	std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
   } else {
 	for (int i=1; i<argc; i++) {
 	  HandleFilename(argv[i]);
