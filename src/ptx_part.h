@@ -9,16 +9,23 @@
 #include <map>
 
 #include "ptx_instruction.h"
+#include "type.h"
+#include "register_state.h"
 
 class PtxPart {
   unsigned int currentBlock_ = 0;
  public:
   unsigned int threads_;
   std::map<unsigned int, std::list<PtxInstruction>> blocks_;
+  std::map<std::string, RegisterState> regState_;
+  std::map<std::string, Type> regType_;
+  std::map<std::string, unsigned int> regUses_;
 
   PtxPart(unsigned int x, unsigned int y, unsigned int z);
-  void AddInstruction(const PtxInstruction& instruction);
   void InitializeNewBlock();
+  void AddInstruction(PtxInstruction instruction);
+  void AddRegister(const std::string &name, Type type, RegisterState state);
+  unsigned int GetNumberRegisters(const RegisterState &rs) const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PART_H_

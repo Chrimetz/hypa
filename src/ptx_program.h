@@ -7,25 +7,32 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 #include "ptx_part.h"
+#include "register_state.h"
+#include "type.h"
 
 class PtxProgram {
  public:
   std::string version_;
   std::string target_;
   std::string address_size_;
-  int instructions_ = 0;
-  int weighted_instructions_ = 0;
-  int threads_ = 0;
+  unsigned int instructions_ = 0;
+  unsigned int weighted_instructions_ = 0;
+  unsigned int threads_ = 0;
   std::vector<PtxPart> parts_;
+  std::map<std::string, RegisterState> regState_;
+  std::map<std::string, Type> regType_;
 
-  void AddInstruction(const PtxInstruction& i);
+  void AddInstruction(const PtxInstruction &i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock();
   unsigned int GetInstructionsAllThreads();
   unsigned int GetTotalFPI();
-  unsigned int GetCTACount() const;
+  [[nodiscard]] unsigned int GetCTACount() const;
+  void AddRegister(const std::string &name, Type type, RegisterState state);
+  unsigned int GetNumberRegisters(const RegisterState &rs);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

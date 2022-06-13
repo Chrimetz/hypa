@@ -15,10 +15,10 @@ class PtxInstruction {
   std::string name_;
   InstructionType type_;
   unsigned int bit_width_;
+  int weight_ = 1;
 
   PtxInstruction(std::string line, std::string name);
-
-  int weight_ = 1;
+  const std::string &GetRawLine();
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_

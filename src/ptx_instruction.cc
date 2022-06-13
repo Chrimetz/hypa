@@ -49,3 +49,7 @@ PtxInstruction::PtxInstruction(std::string line, std::string name) {
   name_ = std::move(name);
 }
 
+const std::string &PtxInstruction::GetRawLine() {
+  return raw_line_;
+}
+

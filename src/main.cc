@@ -1,8 +1,63 @@
 #include <iostream>
 #include <fstream>
+#include <vector>
 
 #include "ptx_program.h"
 #include "parser_tools.h"
+
+const char *TypeToString(const Type &t) {
+  switch (t) {
+    case 0: return "s8";
+    case 1: return "s16";
+    case 2: return "s32";
+    case 3: return "s64";
+    case 4: return "u8";
+    case 5: return "u16";
+    case 6: return "u32";
+    case 7: return "u64";
+    case 8: return "f16";
+    case 9: return "f16x2";
+    case 10: return "f32";
+    case 11: return "f64";
+    case 12: return "b8";
+    case 13: return "b16";
+    case 14: return "b32";
+    case 15: return "b64";
+    case 16: return "pred";
+    case 17: return "no type";
+  }
+  return "";
+}
+
+const char *StateToString(const RegisterState &rs) {
+  switch (rs) {
+    case 0: return "reg";
+    case 1: return "sreg";
+    case 2: return "const";
+    case 3: return "global";
+    case 4: return "local";
+    case 5: return "kernel";
+    case 6: return "shared";
+    case 7: return "tex";
+  }
+  return "";
+}
+
+/*void write_to_csv(const std::string &filename, PtxProgram &pp) {
+  std::map<std::string, std::vector<std::string>> csv;
+
+  std::vector<std::string> fn {filename};
+  csv["filename"] = fn;
+
+  // output csv
+  std::ofstream file("out.csv");
+
+  for (const auto &[key, value] : csv) {
+    file << key << ",";
+  }
+
+  file.close();
+}*/
 
 void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << std::endl;
@@ -30,19 +85,32 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << "Thread Count: " << pp.threads_ << std::endl;
   std::cout << "Total Number of Floating Point Instructions: " << pp.GetTotalFPI() << std::endl;
   std::cout << "Total Number of Instructions: " << pp.GetInstructionsAllThreads() << std::endl;
+  std::cout << std::endl;
 
-  #ifdef VERBOSE
+  std::cout << "Total Uses of Registers with type \"reg\": " << pp.GetNumberRegisters(kRegister) << std::endl;
+  std::cout << "Total Uses of Registers with type \"sreg\": " << pp.GetNumberRegisters(kSpecialRegister) << std::endl;
+  std::cout << "Total Uses of Registers with type \"const\": " << pp.GetNumberRegisters(kConstRegister) << std::endl;
+  std::cout << "Total Uses of Registers with type \"global\": " << pp.GetNumberRegisters(kGlobalMemory) << std::endl;
+  std::cout << "Total Uses of Registers with type \"local\": " << pp.GetNumberRegisters(kLocalMemory) << std::endl;
+  std::cout << "Total Uses of Registers with type \"kernel\": " << pp.GetNumberRegisters(kKernelParameter) << std::endl;
+  std::cout << "Total Uses of Registers with type \"shared\": " << pp.GetNumberRegisters(kSharedMemory) << std::endl;
+  std::cout << "Total Uses of Registers with type \"tex\": " << pp.GetNumberRegisters(kTextureMemory) << std::endl;
+
+#ifdef VERBOSE
   for (const PtxPart &p: pp.parts_) {
     std::cout << "New Part\n";
+    for (const auto &[key, value] : p.regState_) {
+      std::cout << "Reg: " << key << " Type: " << TypeToString(p.regType_.at(key)) << " State: " << StateToString(value) << " Uses: " << p.regUses_.at(key) << std::endl;
+    }
     for (const auto &[key, value] : p.blocks_) {
       std::cout << "New Block: " << key << std::endl;
-      for (const PtxInstruction &i : value) {
-        std::cout << i.name_ << " - ";
-      }
+      //for (const PtxInstruction &i : value) {
+        // std::cout << i.name_ << " - ";
+      //}
       std::cout << std::endl;
     }
   }
-  #endif
+#endif
 }
 
 void write_to_tex(const std::string &filename, PtxProgram &pp) {
@@ -78,14 +146,14 @@ void HandleFilename(const std::string &filename) {
   PtxProgram pp;
 
   if (ptx_file.is_open()) {
-	std::string line;
-	while (ptx_file) {
-	  std::getline(ptx_file, line);
-	  Trim(line);
-	  if (!line.empty() && !IsComment(line)) {
-		HandleLine(line, pp);
-	  }
-	}
+    std::string line;
+    while (ptx_file) {
+      std::getline(ptx_file, line);
+      Trim(line);
+      if (!line.empty() && !IsComment(line)) {
+        HandleLine(line, pp);
+      }
+    }
   }
 
   ptx_file.close();
@@ -96,11 +164,11 @@ void HandleFilename(const std::string &filename) {
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-	std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
+    std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
   } else {
-	for (int i=1; i<argc; i++) {
-	  HandleFilename(argv[i]);
-	}
+    for (int i = 1; i < argc; i++) {
+      HandleFilename(argv[i]);
+    }
   }
   return 0;
 }
