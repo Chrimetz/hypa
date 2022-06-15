@@ -88,13 +88,6 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << std::endl;
 
   std::cout << "Total Uses of Registers with type \"reg\": " << pp.GetNumberRegisters(kRegister) << std::endl;
-  std::cout << "Total Uses of Registers with type \"sreg\": " << pp.GetNumberRegisters(kSpecialRegister) << std::endl;
-  std::cout << "Total Uses of Registers with type \"const\": " << pp.GetNumberRegisters(kConstRegister) << std::endl;
-  std::cout << "Total Uses of Registers with type \"global\": " << pp.GetNumberRegisters(kGlobalMemory) << std::endl;
-  std::cout << "Total Uses of Registers with type \"local\": " << pp.GetNumberRegisters(kLocalMemory) << std::endl;
-  std::cout << "Total Uses of Registers with type \"kernel\": " << pp.GetNumberRegisters(kKernelParameter) << std::endl;
-  std::cout << "Total Uses of Registers with type \"shared\": " << pp.GetNumberRegisters(kSharedMemory) << std::endl;
-  std::cout << "Total Uses of Registers with type \"tex\": " << pp.GetNumberRegisters(kTextureMemory) << std::endl;
 
 #ifdef VERBOSE
   for (const PtxPart &p: pp.parts_) {

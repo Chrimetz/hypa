@@ -20,7 +20,8 @@ set(SOURCES
         src/ptx_program.cc src/ptx_program.h
         src/parser_tools.cc src/parser_tools.h
         src/ptx_part.cc src/ptx_part.h
-        src/instruction_type.h)
+        src/instruction_type.h
+        src/graph.cc src/graph.h)
 
 add_executable(ptx_analyser ${SOURCES} src/main.cc)
 
