@@ -8,8 +8,8 @@
 #include <iostream>
 
 void Graph::AddEdge(const std::string &src, const std::string &dst) {
-  adjList_[src].push_back(dst);
-  decList_[dst].push_back(src);
+  adjList_[src].insert(dst);
+  decList_[dst].insert(src);
 }
 
 void Graph::ExportDotFile(const std::string &filename) {
@@ -22,7 +22,7 @@ void Graph::ExportDotFile(const std::string &filename) {
 
 	for (const auto &v : adcs) {
 	  f << v;
-	  if (v != adcs.back()) {
+	  if (v != *--adcs.end()) {
 		f << " ";
 	  }
 	}
@@ -40,11 +40,11 @@ void Graph::PrintRawGraph() {
 
   std::cout << "adjacency list\n";
   for (const auto &[vertex, adcs] : adjList_) {
-	std::cout << vertex << ": ";
+	std::cout << "  " << vertex << ": ";
 
 	for (const auto &v : adcs) {
-	  std::cout << "\t" << v;
-	  if (v != adcs.back()) {
+	  std::cout << v;
+	  if (v != *--adcs.end()) {
 		std::cout << ", ";
 	  }
 	}
@@ -54,11 +54,11 @@ void Graph::PrintRawGraph() {
 
   std::cout << "descendants list\n";
   for (const auto &[vertex, desc] : decList_) {
-	std::cout << vertex << ": ";
+	std::cout << "  " << vertex << ": ";
 
 	for (const auto &v : desc) {
-	  std::cout << "\t" << v;
-	  if (v != desc.back()) {
+	  std::cout << v;
+	  if (v != *--desc.end()) {
 		std::cout << ", ";
 	  }
 	}

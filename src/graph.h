@@ -6,12 +6,12 @@
 #define PTX_ANALYSER_SRC_GRAPH_H_
 
 #include <map>
-#include <vector>
+#include <set>
 #include <string>
 
 class Graph {
-  std::map<std::string, std::vector<std::string>> adjList_;
-  std::map<std::string, std::vector<std::string>> decList_;
+  std::map<std::string, std::set<std::string>> adjList_;
+  std::map<std::string, std::set<std::string>> decList_;
 
  public:
   Graph();
