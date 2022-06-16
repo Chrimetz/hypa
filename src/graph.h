@@ -11,12 +11,13 @@
 
 class Graph {
   std::map<std::string, std::vector<std::string>> adjList_;
+  std::map<std::string, std::vector<std::string>> decList_;
 
  public:
   Graph();
-  void AddEntry(const std::string &s);
   void AddEdge(const std::string &src, const std::string &dst);
   void ExportDotFile(const std::string &filename);
+  void PrintRawGraph();
 };
 
 #endif //PTX_ANALYSER_SRC_GRAPH_H_
