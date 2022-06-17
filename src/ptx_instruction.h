@@ -6,11 +6,14 @@
 #define PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_
 
 #include <string>
+#include <vector>
 
 #include "instruction_type.h"
 
 class PtxInstruction {
   std::string raw_line_;
+
+  static std::vector<std::string> GetArgs(const std::string &line);
  public:
   std::string name_;
   InstructionType type_;

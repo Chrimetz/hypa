@@ -80,27 +80,36 @@ void TestRemoveCommas() {
   assert(s5 == " \tewnwoenf");
 }
 
+void TestPtxInstructionGetArgs() {
+  PtxInstruction p("START: mov.b32  	r1, %tid.x;", "mov");
+  PtxInstruction p2("START: mov.b32  	r1, %tid.x ;", "mov");
+  PtxInstruction p1("r1,%tid;", "mov");
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-    TestIsComment();
-    TestTrim();
-    TestIsDirective();
-    TestIsLabel();
-    TestRemoveCommas();
+	TestIsComment();
+	TestTrim();
+	TestIsDirective();
+	TestIsLabel();
+	TestRemoveCommas();
+	TestPtxInstructionGetArgs();
 
 	return 0;
   }
 
   if (strcmp(argv[1], "0") == 0) {
-    TestIsComment();
+	TestIsComment();
   } else if (strcmp(argv[1], "1") == 0) {
-    TestTrim();
+	TestTrim();
   } else if (strcmp(argv[1], "2") == 0) {
-    TestIsDirective();
+	TestIsDirective();
   } else if (strcmp(argv[1], "3") == 0) {
-    TestIsLabel();
+	TestIsLabel();
   } else if (strcmp(argv[1], "4") == 0) {
-    TestRemoveCommas();
+	TestRemoveCommas();
+  } else if (strcmp(argv[1], "5") == 0) {
+	TestPtxInstructionGetArgs();
   }
 
   return 0;

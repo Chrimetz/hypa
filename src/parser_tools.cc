@@ -35,6 +35,23 @@ std::string &RemoveCommas(std::string &s) {
   return s;
 }
 
+size_t NextArgWhitespaceSeperated(const std::string &s) {
+  size_t pos = s.find_first_of(" \t");
+
+  if (pos != std::string::npos) {
+	size_t pos1 = s.substr(pos).find_first_not_of("\t ");
+	if (pos1 != std::string::npos) {
+	  return pos+pos1;
+	} else {
+	  return -1;
+	}
+  } else {
+	return -1;
+  }
+
+  return pos;
+}
+
 std::string GetArgumentNSeperatedBySpaces(const std::string &s, int n) {
   std::string result;
   size_t currentSpace = 0;
