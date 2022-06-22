@@ -1,0 +1,61 @@
+.version 6.0
+.target sm_70
+.address_size 64
+
+	// .globl	copy_62
+.visible .entry copy_62(
+	.param .u64 copy_62_param_0,
+	.param .u64 copy_62_param_1
+)
+.reqntid 128, 1, 1
+{
+	.reg .pred 	%p<2>;
+	.reg .f32 	%f<5>;
+	.reg .b32 	%r<14>;
+	.reg .b64 	%rd<20>;
+
+	mov.u32 	%r6, %ctaid.x;
+	mov.u32 	%r7, %tid.x;
+	shl.b32 	%r8, %r6, 9;
+	shl.b32 	%r1, %r7, 2;
+	or.b32  	%r2, %r1, %r8;
+	setp.lt.u32 	%p1, %r2, 16384;
+	@%p1 bra 	LBB14_2;
+	bra.uni 	LBB14_1;
+LBB14_2:
+	ld.param.u64 	%rd3, [copy_62_param_0];
+	ld.param.u64 	%rd4, [copy_62_param_1];
+	cvta.to.global.u64 	%rd1, %rd4;
+	cvta.to.global.u64 	%rd2, %rd3;
+	or.b32  	%r3, %r2, 1;
+	or.b32  	%r4, %r2, 2;
+	or.b32  	%r5, %r2, 3;
+	shr.u32 	%r9, %r2, 6;
+	and.b32  	%r10, %r5, 63;
+	and.b32  	%r11, %r4, 62;
+	and.b32  	%r12, %r3, 61;
+	and.b32  	%r13, %r1, 60;
+	mul.wide.u32 	%rd5, %r2, 4;
+	add.s64 	%rd6, %rd1, %rd5;
+	mul.wide.u32 	%rd7, %r13, 1024;
+	add.s64 	%rd8, %rd2, %rd7;
+	mul.wide.u32 	%rd9, %r9, 4;
+	add.s64 	%rd10, %rd8, %rd9;
+	ld.global.nc.f32 	%f1, [%rd10];
+	mul.wide.u32 	%rd11, %r12, 1024;
+	add.s64 	%rd12, %rd2, %rd11;
+	add.s64 	%rd13, %rd12, %rd9;
+	ld.global.nc.f32 	%f2, [%rd13];
+	mul.wide.u32 	%rd14, %r11, 1024;
+	add.s64 	%rd15, %rd2, %rd14;
+	add.s64 	%rd16, %rd15, %rd9;
+	ld.global.nc.f32 	%f3, [%rd16];
+	mul.wide.u32 	%rd17, %r10, 1024;
+	add.s64 	%rd18, %rd2, %rd17;
+	add.s64 	%rd19, %rd18, %rd9;
+	ld.global.nc.f32 	%f4, [%rd19];
+	st.global.v4.f32 	[%rd6+7227840], {%f1, %f2, %f3, %f4};
+LBB14_1:
+	ret;
+
+}

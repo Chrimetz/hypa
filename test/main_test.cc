@@ -81,35 +81,50 @@ void TestRemoveCommas() {
 }
 
 void TestPtxInstructionGetArgs() {
-  PtxInstruction p("START: mov.b32  	r1, %tid.x;", "mov");
-  PtxInstruction p2("START: mov.b32  	r1, %tid.x ;", "mov");
-  PtxInstruction p1("r1,%tid;", "mov");
+  Graph g1;
+  Graph g2;
+  Graph g3;
+  Graph g4;
+  Graph g5;
+
+  PtxInstruction p1("START: mov.b32  	r1, %tid.x;", "mov", g1);
+  PtxInstruction p2("START: mov.b32  	r1, %tid.x ;", "mov", g2);
+  PtxInstruction p3("mov r1,%tid;", "mov", g3);
+  PtxInstruction p4("@%p7 bra    LBB0_8;", "", g4);
+  PtxInstruction p5("bra.uni     LBB0_4;", "", g5);
+
+  g1.ExportDotFile("g1.dot");
+  g2.ExportDotFile("g2.dot");
+  g3.ExportDotFile("g3.dot");
+  g4.ExportDotFile("g4.dot");
+  g5.ExportDotFile("g5.dot");
+
 }
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-	TestIsComment();
-	TestTrim();
-	TestIsDirective();
-	TestIsLabel();
-	TestRemoveCommas();
-	TestPtxInstructionGetArgs();
+    TestIsComment();
+    TestTrim();
+    TestIsDirective();
+    TestIsLabel();
+    TestRemoveCommas();
+    TestPtxInstructionGetArgs();
 
-	return 0;
+    return 0;
   }
 
   if (strcmp(argv[1], "0") == 0) {
-	TestIsComment();
+    TestIsComment();
   } else if (strcmp(argv[1], "1") == 0) {
-	TestTrim();
+    TestTrim();
   } else if (strcmp(argv[1], "2") == 0) {
-	TestIsDirective();
+    TestIsDirective();
   } else if (strcmp(argv[1], "3") == 0) {
-	TestIsLabel();
+    TestIsLabel();
   } else if (strcmp(argv[1], "4") == 0) {
-	TestRemoveCommas();
+    TestRemoveCommas();
   } else if (strcmp(argv[1], "5") == 0) {
-	TestPtxInstructionGetArgs();
+    TestPtxInstructionGetArgs();
   }
 
   return 0;

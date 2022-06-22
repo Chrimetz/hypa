@@ -11,9 +11,11 @@
 #include "ptx_instruction.h"
 #include "type.h"
 #include "register_state.h"
+#include "graph.h"
 
 class PtxPart {
   unsigned int currentBlock_ = 0;
+  Graph graph_;
  public:
   unsigned int threads_;
   std::map<unsigned int, std::list<PtxInstruction>> blocks_;
@@ -26,6 +28,8 @@ class PtxPart {
   void AddInstruction(PtxInstruction instruction);
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs) const;
+  Graph &GetGraphRef();
+  void ExportGraph(std::string filename);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PART_H_

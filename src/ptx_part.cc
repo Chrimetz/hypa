@@ -80,3 +80,11 @@ unsigned int PtxPart::GetNumberRegisters(const RegisterState &rs) const {
   return count;
 }
 
+Graph &PtxPart::GetGraphRef() {
+  return graph_;
+}
+
+void PtxPart::ExportGraph(std::string filename) {
+  graph_.ExportDotFile(filename);
+}
+

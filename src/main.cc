@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 #include <fstream>
 
 #include "ptx_program.h"
@@ -151,6 +152,17 @@ void HandleFilename(const std::string &filename) {
   ptx_file.close();
 
   write_to_terminal(filename, pp);
+
+  std::string graph_path("graphs/");
+
+  size_t pos = filename.find_last_of('/');
+  if (pos == std::string::npos) {
+    graph_path += filename;
+  } else {
+    graph_path += filename.substr(pos + 1);
+  }
+
+  pp.ExportGraphs(graph_path + "/regs");
 
 }
 

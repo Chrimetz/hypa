@@ -77,3 +77,13 @@ unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
   return count;
 }
 
+Graph &PtxProgram::GetGraphRef() {
+  return parts_[parts_.size() - 1].GetGraphRef();
+}
+
+void PtxProgram::ExportGraphs(std::string folder) {
+  for (size_t i = 0; i < parts_.size(); i++) {
+    parts_[i].ExportGraph(folder + "/Part_" + std::to_string(i) + ".dot");
+  }
+}
+

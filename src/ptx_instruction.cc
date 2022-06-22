@@ -6,6 +6,7 @@
 
 #include "instruction_type.h"
 #include "parser_tools.h"
+#include "graph.h"
 
 #include <utility>
 
@@ -21,71 +22,86 @@ std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
   std::vector<std::string> v;
   std::string mut_line;
 
-  size_t search_start = 0;
-
-  // Remove Labels infront of the instruction
+  // Remove Labels in front of the instruction
   size_t pos = line.find(':');
   if (pos != std::string::npos) {
-	search_start = pos + 1;
-	mut_line = line.substr(search_start);
-	Trim(mut_line);
+    mut_line = line.substr(pos + 1);
+    Trim(mut_line);
+  } else {
+    mut_line = line;
   }
 
-  // Remove opcode
-  for (pos = NextArgWhitespaceSeperated(mut_line); pos != static_cast<size_t>(-1); mut_line = mut_line.substr(pos), pos = NextArgWhitespaceSeperated(mut_line)) {
-	size_t comma = mut_line.find(',');
-	if (comma != std::string::npos) {
-	  v.push_back(mut_line.substr(pos, comma-pos));
-	} else {
-	  v.push_back(mut_line.substr(pos, mut_line.find_first_of(" \t;")-pos-1));
-	}
+  // Remove whitespaces and other seperators
+  boost::sregex_token_iterator i(mut_line.begin(), mut_line.end(), boost::regex("[^\t ,;]+"), 0);
+  boost::sregex_token_iterator end;
 
-
-
-	/*if (mut_line.back() == ';') {
-	  v.push_back(mut_line.substr(pos, mut_line.size()-pos-1));
-	} else {
-	  v.push_back(mut_line.substr(pos, mut_line.find(',')-pos));
-	}*/
-  }
-
-  std::cout << "v: \n";
-  for (const auto &s : v) {
-	std::cout << "\"" << s << "\"\n";
+  for (; i != end; ++i) {
+    v.push_back(*i);
   }
 
   return v;
 }
 
-PtxInstruction::PtxInstruction(std::string line, std::string name) {
+std::string PtxInstruction::ExtractReg(const std::string &r) {
+  if (r.front() == '[') {
+    size_t pos = r.find('+');
+    if (pos == std::string::npos) {
+      return r.substr(1, r.length() - 2);
+    } else {
+      return r.substr(1, pos - 1);
+    }
+  } else {
+    return r;
+  }
+}
+
+PtxInstruction::PtxInstruction(std::string line, std::string name, Graph &g) {
   // type
 #if BOOST
   boost::smatch type;
   if (boost::regex_search(line, type, boost::regex(".[a-z][0-9][0-9] "))) {
 #else
-	std::smatch type;
-	if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
+    std::smatch type;
+    if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
 #endif
-	if (type[0].str().substr(1, 3) == "f32") {
-	  bit_width_ = 32;
-	  if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
-		  || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
-		  || name == "rsqrt" || name == "sin" || name == "cos" || name == "lg2" || name == "ex2" || name == "tanh") {
-		type_ = kFloatingPoint;
-	  }
-	} else if (type[0].str().substr(1, 3) == "f64") {
-	  bit_width_ = 64;
-	  if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
-		  || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
-		  || name == "rsqrt") {
-		type_ = kFloatingPoint;
-	  }
-	}
+    if (type[0].str().substr(1, 3) == "f32") {
+      bit_width_ = 32;
+      if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
+          || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
+          || name == "rsqrt" || name == "sin" || name == "cos" || name == "lg2" || name == "ex2" || name == "tanh") {
+        type_ = kFloatingPoint;
+      }
+    } else if (type[0].str().substr(1, 3) == "f64") {
+      bit_width_ = 64;
+      if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
+          || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
+          || name == "rsqrt") {
+        type_ = kFloatingPoint;
+      }
+    }
   } else {
-	// std::cout << "type not found: " << line << std::endl;
+    // std::cout << "type not found: " << line << std::endl;
   }
 
   std::vector<std::string> args = GetArgs(line);
+
+  // TODO: Mark Registers?
+  if (line[0] == '@') {
+    g.AddEdge(ExtractReg(args[0].substr(1)), ExtractReg(args[2]));
+    g.AddImportant(ExtractReg(args[2]));
+  } else {
+    switch (args.size()) {
+      case 3:g.AddEdge(ExtractReg(args[2]), ExtractReg(args[1]));
+        break;
+      case 4:g.AddEdge(ExtractReg(args[2]), ExtractReg(args[1]));
+        g.AddEdge(ExtractReg(args[3]), ExtractReg(args[1]));
+        break;
+      case 5:g.AddEdge(ExtractReg(args[2]), ExtractReg(args[1]));
+        g.AddEdge(ExtractReg(args[3]), ExtractReg(args[1]));
+        g.AddEdge(ExtractReg(args[4]), ExtractReg(args[1]));
+        break;
+    }
+  }
 
   raw_line_ = std::move(line);
   name_ = std::move(name);

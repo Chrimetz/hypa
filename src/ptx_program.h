@@ -12,6 +12,7 @@
 #include "ptx_part.h"
 #include "register_state.h"
 #include "type.h"
+#include "graph.h"
 
 class PtxProgram {
  public:
@@ -33,6 +34,8 @@ class PtxProgram {
   [[nodiscard]] unsigned int GetCTACount() const;
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs);
+  Graph &GetGraphRef();
+  void ExportGraphs(std::string folder);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

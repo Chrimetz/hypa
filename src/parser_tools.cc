@@ -39,14 +39,14 @@ size_t NextArgWhitespaceSeperated(const std::string &s) {
   size_t pos = s.find_first_of(" \t");
 
   if (pos != std::string::npos) {
-	size_t pos1 = s.substr(pos).find_first_not_of("\t ");
-	if (pos1 != std::string::npos) {
-	  return pos+pos1;
-	} else {
-	  return -1;
-	}
+    size_t pos1 = s.substr(pos).find_first_not_of("\t ");
+    if (pos1 != std::string::npos) {
+      return pos + pos1;
+    } else {
+      return -1;
+    }
   } else {
-	return -1;
+    return -1;
   }
 
   return pos;
@@ -254,7 +254,7 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
 #endif
 
     if (m.size() == 1) {
-      PtxInstruction i(line, m[0]);
+      PtxInstruction i(line, m[0], ptx.GetGraphRef());
       ptx.AddInstruction(i);
     } else {
       // std::cout << "Instruction not found: " << line << std::endl;
