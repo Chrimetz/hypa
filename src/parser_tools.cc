@@ -224,23 +224,23 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
 #if VERBOSE
       std::cout << line << std::endl;
 #endif
-      ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
+      /*ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
                       GetType(GetArgumentNSeperatedBySpaces(line, 1)),
-                      kKernelParameter);
+                      kKernelParameter);*/
     } else if (line.substr(0, 7) == ".shared") {
 #if VERBOSE
       std::cout << line << std::endl;
 #endif
-      ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
+      /*ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
                       GetType(GetArgumentNSeperatedBySpaces(line, 1)),
-                      kSharedMemory);
+                      kSharedMemory);*/
     } else if (line.substr(0, 4) == ".tex") {
 #if VERBOSE
       std::cout << line << std::endl;
 #endif
-      ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
+      /*ptx.AddRegister(GetArgumentNSeperatedBySpaces(line.substr(0, line.size() - 1), 2),
                       GetType(GetArgumentNSeperatedBySpaces(line, 1)),
-                      kTextureMemory);
+                      kTextureMemory);*/
     }
   } else if (IsLabel(line)) {
     ptx.InitializeNewBlock();

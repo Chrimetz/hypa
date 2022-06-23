@@ -6,6 +6,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <filesystem>
 
 void Graph::AddEdge(const std::string &src, const std::string &dst) {
   adjList_[src].insert(dst);
@@ -17,12 +18,21 @@ void Graph::AddImportant(const std::string &s) {
 }
 
 void Graph::ExportDotFile(const std::string &filename) {
+  std::string path(filename);
+  size_t pos = path.find_last_of('/');
+
+  if (pos != std::string::npos) {
+    path = filename.substr(0, pos);
+    if (!exists(std::filesystem::path(path))) {
+      std::filesystem::create_directories(path);
+    }
+  }
+
   std::ofstream f(filename);
   std::set<std::string> to_be_colored(importantList_);
   bool searched_graph = false;
 
   if (f.is_open()) {
-
     f << "digraph {\n";
 
     size_t old_size = 0;
