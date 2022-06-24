@@ -15,6 +15,7 @@
 #include "graph.h"
 
 class PtxProgram {
+  bool global_definitions_ = true;
  public:
   std::string version_;
   std::string target_;
@@ -36,6 +37,8 @@ class PtxProgram {
   unsigned int GetNumberRegisters(const RegisterState &rs);
   Graph &GetGraphRef();
   void ExportGraphs(std::string folder);
+
+  void SetGlobalDefinitions(bool state);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

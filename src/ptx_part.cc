@@ -27,6 +27,7 @@ void PtxPart::AddInstruction(PtxInstruction instruction) {
 #endif
     std::map<std::string, unsigned int>::iterator mit;
     std::string name(*i);
+
     mit = regUses_.find(name.substr(1));
     if (mit != regUses_.end()) {
       ++regUses_[name.substr(1)];

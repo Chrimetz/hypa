@@ -60,11 +60,36 @@ unsigned int PtxProgram::GetCTACount() const {
 }
 
 void PtxProgram::AddRegister(const std::string &name, Type type, RegisterState state) {
-  if (parts_.empty()) {
-    PtxPart p = PtxPart(1, 1, 1);
-    parts_.push_back(p);
+  if (global_definitions_) {
+    boost::smatch mname;
+    boost::smatch m;
+    if (boost::regex_search(name, mname, boost::regex("[a-z_0-9A-Z]+"))) {
+#if VERBOSE
+      std::cout << "Type: " << type << std::endl;
+      std::cout << "State: " << state << std::endl;
+      std::cout << "Name: " << mname[0] << std::endl;
+#endif
+    }
+    if (boost::regex_search(name, m, boost::regex("<[0-9]+"))) {
+      int range = std::stoi(m[0].str().substr(1, m[0].str().length()));
+#if VERBOSE
+      std::cout << "Range: " << range << std::endl;
+#endif
+      for (int i = 0; i < range; i++) {
+        regState_[mname[0] + std::to_string(i)] = state;
+        regType_[mname[0] + std::to_string(i)] = type;
+      }
+    } else {
+      regState_[mname[0]] = state;
+      regType_[mname[0]] = type;
+    }
+  } else {
+    if (parts_.empty()) {
+      PtxPart p = PtxPart(1, 1, 1);
+      parts_.push_back(p);
+    }
+    parts_[parts_.size() - 1].AddRegister(name, type, state);
   }
-  parts_[parts_.size() - 1].AddRegister(name, type, state);
 }
 
 unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
@@ -85,5 +110,9 @@ void PtxProgram::ExportGraphs(std::string folder) {
   for (size_t i = 0; i < parts_.size(); i++) {
     parts_[i].ExportGraph(folder + "/Part_" + std::to_string(i) + ".dot");
   }
+}
+
+void PtxProgram::SetGlobalDefinitions(bool state) {
+  global_definitions_ = state;
 }
 
