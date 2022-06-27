@@ -55,7 +55,8 @@ std::string PtxInstruction::ExtractReg(const std::string &r) {
   }
 }
 
-PtxInstruction::PtxInstruction(std::string line, std::string name, Graph &g) {
+PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g) {
+  id_ = id;
   // type
 #if BOOST
   boost::smatch type;
@@ -107,7 +108,15 @@ PtxInstruction::PtxInstruction(std::string line, std::string name, Graph &g) {
   name_ = std::move(name);
 }
 
-const std::string &PtxInstruction::GetRawLine() {
+const std::string &PtxInstruction::GetRawLine() const {
   return raw_line_;
+}
+
+std::string PtxInstruction::GetDstReg() const {
+  if (GetArgs(raw_line_).size() > 1) {
+	return GetArgs(raw_line_)[1];
+  } else {
+	return "";
+  }
 }
 

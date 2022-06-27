@@ -15,6 +15,7 @@
 #include "graph.h"
 
 class PtxProgram {
+  unsigned int instruction_id_counter_ = 0;
   bool global_definitions_ = true;
  public:
   std::string version_;
@@ -32,13 +33,14 @@ class PtxProgram {
   void InitializeNewBlock();
   unsigned int GetInstructionsAllThreads();
   unsigned int GetTotalFPI();
-  [[nodiscard]] unsigned int GetCTACount() const;
+  unsigned int GetCTACount() const;
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs);
-  Graph &GetGraphRef();
+  Graph<std::string> &GetGraphRef();
   void ExportGraphs(std::string folder);
 
   void SetGlobalDefinitions(bool state);
+  unsigned int GetNewInstructionId();
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

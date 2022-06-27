@@ -12,6 +12,7 @@
 #include "graph.h"
 
 class PtxInstruction {
+  unsigned int id_;
   std::string raw_line_;
 
   static std::vector<std::string> GetArgs(const std::string &line);
@@ -22,8 +23,9 @@ class PtxInstruction {
   unsigned int bit_width_;
   int weight_ = 1;
 
-  PtxInstruction(std::string line, std::string name, Graph &g);
-  const std::string &GetRawLine();
+  PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g);
+  const std::string &GetRawLine() const;
+  std::string GetDstReg() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_

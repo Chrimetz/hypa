@@ -81,11 +81,24 @@ unsigned int PtxPart::GetNumberRegisters(const RegisterState &rs) const {
   return count;
 }
 
-Graph &PtxPart::GetGraphRef() {
-  return graph_;
+Graph<std::string> &PtxPart::GetRegisterGraphRef() {
+  return registerGraph_;
 }
 
 void PtxPart::ExportGraph(std::string filename) {
-  graph_.ExportDotFile(filename);
+  registerGraph_.ExportDotFile(filename);
+}
+
+void PtxPart::Execute() {
+  /*std::list<PtxInstruction> executionList;
+  std::set<std::string> registerList = registerGraph_.GetAncestorsOfImportantRegisters();
+
+  for (const auto &[key, value] : blocks_) {
+	for (const PtxInstruction &i : value) {
+	  if (registerList.contains(i.GetDstReg())) {
+		std::cout << i.GetRawLine() << std::endl;
+	  }
+	}
+  }*/
 }
 

@@ -102,8 +102,8 @@ unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
   return count;
 }
 
-Graph &PtxProgram::GetGraphRef() {
-  return parts_[parts_.size() - 1].GetGraphRef();
+Graph<std::string> &PtxProgram::GetGraphRef() {
+  return parts_[parts_.size() - 1].GetRegisterGraphRef();
 }
 
 void PtxProgram::ExportGraphs(std::string folder) {
@@ -114,5 +114,9 @@ void PtxProgram::ExportGraphs(std::string folder) {
 
 void PtxProgram::SetGlobalDefinitions(bool state) {
   global_definitions_ = state;
+}
+
+unsigned int PtxProgram::GetNewInstructionId() {
+  return instruction_id_counter_++;
 }
 

@@ -259,7 +259,7 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
 #endif
 
     if (m.size() == 1) {
-      PtxInstruction i(line, m[0], ptx.GetGraphRef());
+      PtxInstruction i(ptx.GetNewInstructionId(), line, m[0], ptx.GetGraphRef());
       ptx.AddInstruction(i);
     } else {
       // std::cout << "Instruction not found: " << line << std::endl;
