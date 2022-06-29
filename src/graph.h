@@ -23,11 +23,14 @@ class Graph {
   Graph();
   void AddEdge(const T &src, const T &dst);
   void AddImportant(const T &s);
-  void ExportDotFile(const std::string &filename);
-  void PrintRawGraph();
-  std::set<T> GetAncestorsOfImportantRegisters();
+  void ExportDotFile(const std::string &filename) const;
+  void PrintRawGraph() const;
+  std::set<T> GetAncestorsOfImportantRegisters() const;
+  std::set<T> GetImportantRegisters() const;
 };
 
+template<class T>
+Graph<T>::Graph() = default;
 
 template<class T>
 void Graph<T>::AddEdge(const T &src, const T &dst) {
@@ -41,7 +44,7 @@ void Graph<T>::AddImportant(const T &s) {
 }
 
 template<class T>
-void Graph<T>::ExportDotFile(const std::string &filename) {
+void Graph<T>::ExportDotFile(const std::string &filename) const {
   std::string path(filename);
   size_t pos = path.find_last_of('/');
 
@@ -52,89 +55,78 @@ void Graph<T>::ExportDotFile(const std::string &filename) {
 	}
   }
 
-  std::ofstream f(filename);
-  std::set<std::string> to_be_colored(GetAncestorsOfImportantRegisters());
+  std::stringstream str1;
+  std::set<T> to_be_colored(GetAncestorsOfImportantRegisters());
 
-  if (f.is_open()) {
-	f << "digraph {\n";
+  str1 << "digraph {\n";
 
-	for (const auto &s : importantList_) {
-	  if (s.front() == '%') {
-		f << "\t\"\\" << s << "\" [color=red,style=filled]\n";
-	  } else {
-		f << "\t\"" << s << "\" [color=red,style=filled]\n";
+  for (const auto &s : importantList_) {
+	str1 << "\t\"" << s << "\" [color=red,style=filled]\n";
+  }
+
+  for (const auto &s : to_be_colored) {
+	str1 << "\t\"" << s << "\" [color=lightblue,style=filled]\n";
+  }
+
+  for (const auto &[vertex, adcs] : adjList_) {
+	str1 << "\t\"" << vertex << "\" -> {";
+
+	for (const auto &v : adcs) {
+	  str1 << "\"" << v << "\"";
+	  if (v != *--adcs.end()) {
+		str1 << " ";
 	  }
 	}
 
-	for (const auto &s : to_be_colored) {
-	  if (s.front() == '%') {
-		f << "\t\"\\" << s << "\" [color=lightblue,style=filled]\n";
-	  } else {
-		f << "\t\"" << s << "\" [color=lightblue,style=filled]\n";
+	str1 << "}\n";
+  }
+
+  str1 << "}\n";
+
+  std::ofstream f1(filename);
+  if (f1.is_open()) {
+	for (const auto &c : str1.str()) {
+	  if (c == '%') {
+		f1 << "\\";
 	  }
+	  f1 << c;
 	}
-
-	for (const auto &[vertex, adcs] : adjList_) {
-	  if (vertex.front() == '%') {
-		f << "\t\"\\" << vertex << "\" -> {";
-	  } else {
-		f << "\t\"" << vertex << "\" -> {";
-	  }
-
-	  for (const std::string &v : adcs) {
-		if (v.front() == '%') {
-		  f << "\"\\" << v << "\"";
-		} else {
-		  f << "\"" << v << "\"";
-		}
-		if (v != *--adcs.end()) {
-		  f << " ";
-		}
-	  }
-
-	  f << "}\n";
-	}
-
-	f << "}\n";
-
-	f.close();
+	f1.close();
   } else {
 	std::cerr << "Cannot write to file: " << filename << "\n";
   }
 
   // filtered graph
-  std::ofstream f2(filename + ".filtered.dot");
+  std::stringstream str2;
+  str2 << "digraph {\n";
 
-  if (f2.is_open()) {
-	f2 << "digraph {\n";
+  for (const auto &[vertex, adcs] : adjList_) {
+	if (to_be_colored.contains(vertex) || importantList_.contains(vertex)) {
+	  str2 << "\t\"" << vertex << "\" -> {";
 
-	for (const auto &[vertex, adcs] : adjList_) {
-	  if (to_be_colored.contains(vertex) || importantList_.contains(vertex)) {
-		if (vertex.front() == '%') {
-		  f2 << "\t\"\\" << vertex << "\" -> {";
-		} else {
-		  f2 << "\t\"" << vertex << "\" -> {";
-		}
-
-		for (const std::string &v : adcs) {
-		  if (to_be_colored.contains(v) || importantList_.contains(v)) {
-			if (v.front() == '%') {
-			  f2 << "\"\\" << v << "\"";
-			} else {
-			  f2 << "\"" << v << "\"";
-			}
-			if (v != *--adcs.end()) {
-			  f2 << " ";
-			}
+	  for (const auto &v : adcs) {
+		if (to_be_colored.contains(v) || importantList_.contains(v)) {
+		  str2 << "\"" << v << "\"";
+		  if (v != *--adcs.end()) {
+			str2 << " ";
 		  }
 		}
-
-		f2 << "}\n";
 	  }
+
+	  str2 << "}\n";
 	}
+  }
 
-	f2 << "}\n";
+  str2 << "}\n";
 
+  std::ofstream f2(filename + ".filtered.dot");
+  if (f2.is_open()) {
+	for (const auto &c : str2.str()) {
+	  if (c == '%') {
+		f2 << "\\";
+	  }
+	  f2 << c;
+	}
 	f2.close();
   } else {
 	std::cerr << "Cannot write to file: " << filename << ".filtered.dot" << "\n";
@@ -142,7 +134,7 @@ void Graph<T>::ExportDotFile(const std::string &filename) {
 }
 
 template<class T>
-void Graph<T>::PrintRawGraph() {
+void Graph<T>::PrintRawGraph() const {
   std::cout << "--- graph ---\n";
 
   std::cout << "important nodes\n";
@@ -182,8 +174,8 @@ void Graph<T>::PrintRawGraph() {
 }
 
 template<class T>
-std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() {
-  std::set<std::string> to_be_colored(importantList_);
+std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() const {
+  std::set<T> to_be_colored(importantList_);
   size_t old_size = 0;
 
   while (to_be_colored.size() != old_size) {
@@ -207,6 +199,8 @@ std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() {
 }
 
 template<class T>
-Graph<T>::Graph() = default;
+std::set<T> Graph<T>::GetImportantRegisters() const {
+  return importantList_;
+}
 
 #endif //PTX_ANALYSER_SRC_GRAPH_H_

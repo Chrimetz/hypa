@@ -38,9 +38,11 @@ class PtxProgram {
   unsigned int GetNumberRegisters(const RegisterState &rs);
   Graph<std::string> &GetGraphRef();
   void ExportGraphs(std::string folder);
-
   void SetGlobalDefinitions(bool state);
   unsigned int GetNewInstructionId();
+  void AddInstructionEdge(const PtxInstruction &i);
+  void AddImportantInstruction(const PtxInstruction &i);
+  size_t GetNumberOfInstructionsToExecute() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_

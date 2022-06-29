@@ -108,7 +108,8 @@ Graph<std::string> &PtxProgram::GetGraphRef() {
 
 void PtxProgram::ExportGraphs(std::string folder) {
   for (size_t i = 0; i < parts_.size(); i++) {
-    parts_[i].ExportGraph(folder + "/Part_" + std::to_string(i) + ".dot");
+	parts_[i].ExportRegisterGraphs(folder + "/register/Part_" + std::to_string(i) + ".dot");
+	parts_[i].ExportInstructionGraphs(folder + "/instructions/Part_" + std::to_string(i) + ".dot");
   }
 }
 
@@ -118,5 +119,23 @@ void PtxProgram::SetGlobalDefinitions(bool state) {
 
 unsigned int PtxProgram::GetNewInstructionId() {
   return instruction_id_counter_++;
+}
+
+void PtxProgram::AddInstructionEdge(const PtxInstruction &i) {
+  parts_[parts_.size() - 1].AddInstructionEdge(i);
+}
+
+void PtxProgram::AddImportantInstruction(const PtxInstruction &i) {
+  parts_[parts_.size() - 1].AddImportantInstruction(i);
+}
+
+size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
+  size_t count = 0;
+
+  for (const auto &p : parts_) {
+	count += p.GetNumberOfInstructionsToExecute();
+  }
+
+  return count;
 }
 

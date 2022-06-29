@@ -81,17 +81,17 @@ void TestRemoveCommas() {
 }
 
 void TestPtxInstructionGetArgs() {
-  Graph g1;
-  Graph g2;
-  Graph g3;
-  Graph g4;
-  Graph g5;
+  Graph<std::string> g1;
+  Graph<std::string> g2;
+  Graph<std::string> g3;
+  Graph<std::string> g4;
+  Graph<std::string> g5;
 
-  PtxInstruction p1("START: mov.b32  	r1, %tid.x;", "mov", g1);
-  PtxInstruction p2("START: mov.b32  	r1, %tid.x ;", "mov", g2);
-  PtxInstruction p3("mov r1,%tid;", "mov", g3);
-  PtxInstruction p4("@%p7 bra    LBB0_8;", "", g4);
-  PtxInstruction p5("bra.uni     LBB0_4;", "", g5);
+  PtxInstruction p1(0, "START: mov.b32  	r1, %tid.x;", "mov", g1);
+  PtxInstruction p2(1, "START: mov.b32  	r1, %tid.x ;", "mov", g2);
+  PtxInstruction p3(2, "mov r1,%tid;", "mov", g3);
+  PtxInstruction p4(3, "@%p7 bra    LBB0_8;", "", g4);
+  PtxInstruction p5(4, "bra.uni     LBB0_4;", "", g5);
 
   g1.ExportDotFile("g1.dot");
   g2.ExportDotFile("g2.dot");
@@ -101,30 +101,51 @@ void TestPtxInstructionGetArgs() {
 
 }
 
+void TestPtxInstructionGetSrcRegister() {
+  Graph<std::string> g1;
+  PtxInstruction p1(0, "mov.u32 	%r6, %ctaid.x;", "mov", g1);
+  PtxInstruction p2(1, "mov.u32 	%r6, %ctaid.x, %tid.x;", "mov", g1);
+  PtxInstruction p3(2, "@%p1 bra 	LBB14_2;", "bra", g1);
+
+  std::vector<std::string> p1Src = p1.GetSrcRegister();
+  assert(p1Src.size() == 1);
+  assert(p1Src[0] == "%ctaid.x");
+  std::vector<std::string> p2Src = p2.GetSrcRegister();
+  assert(p2Src.size() == 2);
+  assert(p2Src[1] == "%ctaid.x");
+  assert(p2Src[0] == "%tid.x");
+  std::vector<std::string> p3Src = p3.GetSrcRegister();
+  assert(p3Src.size() == 1);
+  assert(p3Src[0] == "%p1");
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-    TestIsComment();
-    TestTrim();
-    TestIsDirective();
-    TestIsLabel();
-    TestRemoveCommas();
-    TestPtxInstructionGetArgs();
+	TestIsComment();
+	TestTrim();
+	TestIsDirective();
+	TestIsLabel();
+	TestRemoveCommas();
+	TestPtxInstructionGetArgs();
+	TestPtxInstructionGetSrcRegister();
 
-    return 0;
+	return 0;
   }
 
   if (strcmp(argv[1], "0") == 0) {
-    TestIsComment();
+	TestIsComment();
   } else if (strcmp(argv[1], "1") == 0) {
-    TestTrim();
+	TestTrim();
   } else if (strcmp(argv[1], "2") == 0) {
-    TestIsDirective();
+	TestIsDirective();
   } else if (strcmp(argv[1], "3") == 0) {
-    TestIsLabel();
+	TestIsLabel();
   } else if (strcmp(argv[1], "4") == 0) {
-    TestRemoveCommas();
+	TestRemoveCommas();
   } else if (strcmp(argv[1], "5") == 0) {
-    TestPtxInstructionGetArgs();
+	TestPtxInstructionGetArgs();
+  } else if (strcmp(argv[1], "6") == 0) {
+	TestPtxInstructionGetSrcRegister();
   }
 
   return 0;

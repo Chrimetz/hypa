@@ -4,6 +4,7 @@
 
 #include "ptx_part.h"
 
+#include <ranges>
 #include <boost/regex.hpp>
 #include <iostream>
 
@@ -85,20 +86,66 @@ Graph<std::string> &PtxPart::GetRegisterGraphRef() {
   return registerGraph_;
 }
 
-void PtxPart::ExportGraph(std::string filename) {
+void PtxPart::ExportRegisterGraphs(std::string filename) {
   registerGraph_.ExportDotFile(filename);
 }
 
+void PtxPart::ExportInstructionGraphs(std::string filename) {
+  instructionGraph_.ExportDotFile(filename);
+}
+
 void PtxPart::Execute() {
-  /*std::list<PtxInstruction> executionList;
+  std::list<PtxInstruction> executionRegisterList;
   std::set<std::string> registerList = registerGraph_.GetAncestorsOfImportantRegisters();
+  for (const auto &s : registerGraph_.GetImportantRegisters()) {
+	registerList.insert(s);
+  }
 
   for (const auto &[key, value] : blocks_) {
 	for (const PtxInstruction &i : value) {
-	  if (registerList.contains(i.GetDstReg())) {
-		std::cout << i.GetRawLine() << std::endl;
+	  if (registerList.contains(i.GetDstRegister())) {
+		executionRegisterList.push_back(i);
 	  }
 	}
-  }*/
+  }
+
+  std::cout << "  RegisterList: " << executionRegisterList.size() << "\n";
+  for (const auto &i : executionRegisterList) {
+	std::cout << "    " << i << "\n";
+  }
+
+  std::cout << "  InstructionList: " << instructionGraph_.GetAncestorsOfImportantRegisters().size() << "\n";
+  for (const auto &i : instructionGraph_.GetAncestorsOfImportantRegisters()) {
+	std::cout << "    " << i << "\n";
+  }
+}
+
+void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
+  std::vector<std::string> src = i.GetSrcRegister();
+
+  for (const auto &s : src) {
+	for (auto & block : std::ranges::reverse_view(blocks_)) {
+	  bool breakLoop = false;
+	  for (auto instrIt = block.second.rbegin(); instrIt != block.second.rend(); ++instrIt) {
+		//TODO: Undependent instructions (e.g. bra.uni) are not included in the graph
+		if (s == instrIt->GetDstRegister()) {
+		  instructionGraph_.AddEdge(*instrIt, i);
+		  breakLoop = true;
+		  break;
+		}
+	  }
+	  if (breakLoop) {
+		break;
+	  }
+	}
+  }
+}
+
+void PtxPart::AddImportantInstruction(const PtxInstruction &i) {
+  instructionGraph_.AddImportant(i);
+}
+
+size_t PtxPart::GetNumberOfInstructionsToExecute() const {
+  return instructionGraph_.GetAncestorsOfImportantRegisters().size();
 }
 

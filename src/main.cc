@@ -88,6 +88,9 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << std::endl;
 
   std::cout << "Total Uses of Registers with type \"reg\": " << pp.GetNumberRegisters(kRegister) << std::endl;
+  std::cout << std::endl;
+
+  std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << std::endl;
 
 #ifdef VERBOSE
   for (const PtxPart &p: pp.parts_) {
@@ -162,8 +165,15 @@ void HandleFilename(const std::string &filename) {
     graph_path += filename.substr(pos + 1);
   }
 
-  pp.ExportGraphs(graph_path + "/regs");
+  pp.ExportGraphs(graph_path);
 
+#if VERBOSE
+  std::cout << "\n";
+  for (size_t i = 0; i<pp.parts_.size(); i++) {
+	std::cout << "Part " << i << ": Executionlist\n";
+	pp.parts_[i].Execute();
+  }
+#endif
 }
 
 int main(int argc, char *argv[]) {

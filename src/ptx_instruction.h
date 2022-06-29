@@ -7,15 +7,20 @@
 
 #include <string>
 #include <vector>
+#include <iostream>
 
 #include "instruction_type.h"
 #include "graph.h"
 
 class PtxInstruction {
   unsigned int id_;
+  bool guard_predicate_ = false;
+  bool guard_not_;
+  std::string guard_register_;
   std::string raw_line_;
+  std::vector<std::string> args_;
 
-  static std::vector<std::string> GetArgs(const std::string &line);
+  std::vector<std::string> GetArgs(const std::string &line);
   static std::string ExtractReg(const std::string &r);
  public:
   std::string name_;
@@ -24,8 +29,15 @@ class PtxInstruction {
   int weight_ = 1;
 
   PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g);
+  bool operator<(const PtxInstruction &i) const;
+  bool operator==(const PtxInstruction &i) const;
+  friend std::ostream &operator<<(std::ostream &out, const PtxInstruction &i);
+  explicit operator std::string() const;
   const std::string &GetRawLine() const;
-  std::string GetDstReg() const;
+  std::string GetDstRegister() const;
+  unsigned int GetId() const;
+  std::vector<std::string> GetSrcRegister() const;
+  std::string GetInstructionName() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_
