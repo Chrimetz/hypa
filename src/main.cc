@@ -93,7 +93,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << std::endl;
 
 #ifdef VERBOSE
-  for (const PtxPart &p: pp.parts_) {
+  /*for (const PtxPart &p: pp.parts_) {
     std::cout << "New Part\n";
     for (const auto &[key, value] : p.regState_) {
       std::cout << "Reg: " << key << " Type: " << TypeToString(p.regType_.at(key)) << " State: " << StateToString(value) << " Uses: " << p.regUses_.at(key) << std::endl;
@@ -105,7 +105,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
       //}
       std::cout << std::endl;
     }
-  }
+  }*/
 #endif
 }
 

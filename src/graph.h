@@ -60,14 +60,17 @@ void Graph<T>::ExportDotFile(const std::string &filename) const {
 
   str1 << "digraph {\n";
 
+  str1 << "node [color=red,style=filled]\n";
   for (const auto &s : importantList_) {
-	str1 << "\t\"" << s << "\" [color=red,style=filled]\n";
+	str1 << "\t\"" << s << "\"\n";
   }
 
+  str1 << "node [color=lightblue,style=filled]\n";
   for (const auto &s : to_be_colored) {
-	str1 << "\t\"" << s << "\" [color=lightblue,style=filled]\n";
+	str1 << "\t\"" << s << "\"\n";
   }
 
+  str1 << "node [color=black,style=solid]\n";
   for (const auto &[vertex, adcs] : adjList_) {
 	str1 << "\t\"" << vertex << "\" -> {";
 
