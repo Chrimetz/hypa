@@ -13,7 +13,7 @@
 #include <iostream>
 #include <fstream>
 
-template<class T>
+template<typename T>
 class Graph {
   std::map<T, std::set<T>> adjList_;
   std::map<T, std::set<T>> decList_;
@@ -29,21 +29,21 @@ class Graph {
   std::set<T> GetImportantRegisters() const;
 };
 
-template<class T>
+template<typename T>
 Graph<T>::Graph() = default;
 
-template<class T>
+template<typename T>
 void Graph<T>::AddEdge(const T &src, const T &dst) {
   adjList_[src].insert(dst);
   decList_[dst].insert(src);
 }
 
-template<class T>
+template<typename T>
 void Graph<T>::AddImportant(const T &s) {
   importantList_.insert(s);
 }
 
-template<class T>
+template<typename T>
 void Graph<T>::ExportDotFile(const std::string &filename) const {
   std::string path(filename);
   size_t pos = path.find_last_of('/');
@@ -60,17 +60,17 @@ void Graph<T>::ExportDotFile(const std::string &filename) const {
 
   str1 << "digraph {\n";
 
-  str1 << "node [color=red,style=filled]\n";
+  str1 << "\tnode [color=red,style=filled]\n";
   for (const auto &s : importantList_) {
 	str1 << "\t\"" << s << "\"\n";
   }
 
-  str1 << "node [color=lightblue,style=filled]\n";
+  str1 << "\tnode [color=lightblue,style=filled]\n";
   for (const auto &s : to_be_colored) {
 	str1 << "\t\"" << s << "\"\n";
   }
 
-  str1 << "node [color=black,style=solid]\n";
+  str1 << "\tnode [color=black,style=solid]\n";
   for (const auto &[vertex, adcs] : adjList_) {
 	str1 << "\t\"" << vertex << "\" -> {";
 
@@ -136,7 +136,7 @@ void Graph<T>::ExportDotFile(const std::string &filename) const {
   }
 }
 
-template<class T>
+template<typename T>
 void Graph<T>::PrintRawGraph() const {
   std::cout << "--- graph ---\n";
 
@@ -176,7 +176,7 @@ void Graph<T>::PrintRawGraph() const {
   std::cout << "-------------\n";
 }
 
-template<class T>
+template<typename T>
 std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() const {
   std::set<T> to_be_colored(importantList_);
   size_t old_size = 0;
@@ -201,7 +201,7 @@ std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() const {
   return to_be_colored;
 }
 
-template<class T>
+template<typename T>
 std::set<T> Graph<T>::GetImportantRegisters() const {
   return importantList_;
 }
