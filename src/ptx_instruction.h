@@ -9,11 +9,13 @@
 #include <vector>
 #include <iostream>
 
+#include "instruction_keyword.h"
 #include "instruction_type.h"
 #include "graph.h"
 
 class PtxInstruction {
   unsigned int id_;
+  InstructionKeyword keyword_;
   bool guard_predicate_ = false;
   bool guard_not_;
   std::string guard_register_;
@@ -21,6 +23,7 @@ class PtxInstruction {
   std::vector<std::string> args_;
 
   std::vector<std::string> GetArgs(const std::string &line);
+  void HandleKeyword();
   static std::string ExtractReg(const std::string &r);
  public:
   std::string name_;
