@@ -2,8 +2,8 @@
 // Created by torben on 16.05.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_TYPE_H_
-#define PTX_ANALYSER_SRC_TYPE_H_
+#ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_TYPE_H_
+#define PTX_ANALYSER_SRC_DATA_STRUCTURES_TYPE_H_
 
 enum Type {
   // Signed Integer
@@ -37,5 +37,5 @@ enum Type {
   kNoType,
 };
 
-#endif //PTX_ANALYSER_SRC_TYPE_H_
+#endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_TYPE_H_
 

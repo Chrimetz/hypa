@@ -2,17 +2,17 @@
 // Created by torben on 20.04.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_PTX_PROGRAM_H_
-#define PTX_ANALYSER_SRC_PTX_PROGRAM_H_
+#ifndef PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_
+#define PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_
 
 #include <string>
 #include <vector>
 #include <map>
 
 #include "ptx_part.h"
-#include "register_state.h"
-#include "type.h"
-#include "graph.h"
+#include "../data_structures/register_state.h"
+#include "../data_structures/type.h"
+#include "../data_structures/graph.h"
 
 class PtxProgram {
   unsigned int instruction_id_counter_ = 0;
@@ -45,5 +45,5 @@ class PtxProgram {
   size_t GetNumberOfInstructionsToExecute() const;
 };
 
-#endif //PTX_ANALYSER_SRC_PTX_PROGRAM_H_
+#endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_
 

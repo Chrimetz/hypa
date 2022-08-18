@@ -1,0 +1,29 @@
+//
+// Created by torben on 15.07.22.
+//
+
+#ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_PTX_REGISTER_H_
+#define PTX_ANALYSER_SRC_DATA_STRUCTURES_PTX_REGISTER_H_
+
+#include <iostream>
+#include <boost/any.hpp>
+
+#include "type.h"
+
+class PtxRegister {
+  Type type_;
+  boost::any value_;
+
+ public:
+  PtxRegister();
+  PtxRegister(Type type);
+  PtxRegister(Type type, boost::any value);
+  friend std::ostream &operator<<(std::ostream &out, const PtxRegister &i);
+
+  Type GetType() const;
+  void SetValue(boost::any value);
+  boost::any GetValue() const;
+};
+
+#endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_PTX_REGISTER_H_
+

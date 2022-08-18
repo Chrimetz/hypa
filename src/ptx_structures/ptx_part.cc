@@ -95,7 +95,7 @@ void PtxPart::ExportInstructionGraphs(std::string filename) {
 }
 
 void PtxPart::Execute() {
-  std::list<PtxInstruction> executionRegisterList;
+  /*std::list<PtxInstruction> executionRegisterList;
   std::set<std::string> registerList = registerGraph_.GetAncestorsOfImportantRegisters();
   for (const auto &s : registerGraph_.GetImportantRegisters()) {
 	registerList.insert(s);
@@ -112,7 +112,7 @@ void PtxPart::Execute() {
   std::cout << "  RegisterList: " << executionRegisterList.size() << "\n";
   for (const auto &i : executionRegisterList) {
 	std::cout << "    " << i << "\n";
-  }
+  }*/
 
   std::cout << "  InstructionList: " << instructionGraph_.GetAncestorsOfImportantRegisters().size() << "\n";
   for (const auto &i : instructionGraph_.GetAncestorsOfImportantRegisters()) {

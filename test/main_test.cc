@@ -1,4 +1,6 @@
 #include "../src/parser_tools.h"
+#include "../src/iss/iss.h"
+#include "../src/data_structures/ptx_register.h"
 
 #include <string>
 #include <cassert>
@@ -112,40 +114,104 @@ void TestPtxInstructionGetSrcRegister() {
   assert(p1Src[0] == "%ctaid.x");
   std::vector<std::string> p2Src = p2.GetSrcRegister();
   assert(p2Src.size() == 2);
-  assert(p2Src[1] == "%ctaid.x");
-  assert(p2Src[0] == "%tid.x");
+  assert(p2Src[0] == "%ctaid.x");
+  assert(p2Src[1] == "%tid.x");
   std::vector<std::string> p3Src = p3.GetSrcRegister();
   assert(p3Src.size() == 1);
   assert(p3Src[0] == "%p1");
 }
 
+void TestIssAddInstruction() {
+  Graph<std::string> g1;
+  PtxInstruction p1(0, "add.s64 %rd1, %rd2, %rd3;", "add", g1);
+
+  std::list<PtxInstruction> executionList;
+  executionList.push_back(p1);
+
+  Iss i;
+
+  std::map<std::string, PtxRegister> regs;
+  regs.insert(std::pair<std::string, PtxRegister>("%rd1", PtxRegister(kS64, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%rd2", PtxRegister(kS64, 2)));
+  regs.insert(std::pair<std::string, PtxRegister>("%rd3", PtxRegister(kS64, 200)));
+
+  i.Execute(executionList, regs);
+
+  /*for (const auto &[name, reg] : regs) {
+    std::cout << "  " << name << " " << reg << "\n";
+  }*/
+
+}
+
+void TestIssSmallPtx() {
+  Graph<std::string> g1;
+
+  PtxInstruction p0(0, "mov.u32 	%r6, %ctaid.x;", "mov", g1);
+  PtxInstruction p1(1, "mov.u32 	%r7, %tid.x;", "mov", g1);
+  PtxInstruction p2(2, "shl.b32 	%r8, %r6, 9;", "shl", g1);
+  PtxInstruction p3(3, "shl.b32 	%r1, %r7, 2;", "shl", g1);
+  PtxInstruction p4(4, "or.b32  	%r2, %r1, %r8;", "or", g1);
+  PtxInstruction p5(5, "setp.lt.u32 	%p1, %r2, 16384;", "setp", g1);
+
+  std::list<PtxInstruction> executionList;
+  executionList.push_back(p0);
+  executionList.push_back(p1);
+  executionList.push_back(p2);
+  executionList.push_back(p3);
+  executionList.push_back(p4);
+  executionList.push_back(p5);
+
+  std::map<std::string, PtxRegister> regs;
+  regs.insert(std::pair<std::string, PtxRegister>("%ctaid.x", PtxRegister(kU32, 2)));
+  regs.insert(std::pair<std::string, PtxRegister>("%tid.x", PtxRegister(kU32, 1)));
+
+  regs.insert(std::pair<std::string, PtxRegister>("%r1", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%r2", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%r6", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%r7", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%r8", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%p1", PtxRegister(kU32, 0)));
+
+  Iss::Execute(executionList, regs);
+
+  /*for (const auto &[name, reg] : regs) {
+    std::cout << "  " << name << " " << reg << "\n";
+  }*/
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
-	TestIsComment();
-	TestTrim();
-	TestIsDirective();
-	TestIsLabel();
-	TestRemoveCommas();
-	TestPtxInstructionGetArgs();
-	TestPtxInstructionGetSrcRegister();
+    TestIsComment();
+    TestTrim();
+    TestIsDirective();
+    TestIsLabel();
+    TestRemoveCommas();
+    TestPtxInstructionGetArgs();
+    TestPtxInstructionGetSrcRegister();
+    //TestIssAddInstruction();
+    TestIssSmallPtx();
 
-	return 0;
+    return 0;
   }
 
   if (strcmp(argv[1], "0") == 0) {
-	TestIsComment();
+    TestIsComment();
   } else if (strcmp(argv[1], "1") == 0) {
-	TestTrim();
+    TestTrim();
   } else if (strcmp(argv[1], "2") == 0) {
-	TestIsDirective();
+    TestIsDirective();
   } else if (strcmp(argv[1], "3") == 0) {
-	TestIsLabel();
+    TestIsLabel();
   } else if (strcmp(argv[1], "4") == 0) {
-	TestRemoveCommas();
+    TestRemoveCommas();
   } else if (strcmp(argv[1], "5") == 0) {
-	TestPtxInstructionGetArgs();
+    TestPtxInstructionGetArgs();
   } else if (strcmp(argv[1], "6") == 0) {
-	TestPtxInstructionGetSrcRegister();
+    TestPtxInstructionGetSrcRegister();
+  } else if (strcmp(argv[1], "7") == 0) {
+    TestIssAddInstruction();
+  } else if (strcmp(argv[1], "8") == 0) {
+    TestIssSmallPtx();
   }
 
   return 0;

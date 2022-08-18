@@ -2,20 +2,22 @@
 // Created by torben on 12.05.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_
-#define PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_
+#ifndef PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_
+#define PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_
 
 #include <string>
 #include <vector>
 #include <iostream>
 
-#include "instruction_keyword.h"
-#include "instruction_type.h"
-#include "graph.h"
+#include "../data_structures/instruction_keyword.h"
+#include "../data_structures/instruction_type.h"
+#include "../data_structures/graph.h"
+#include "../data_structures/type.h"
 
 class PtxInstruction {
   unsigned int id_;
   InstructionKeyword keyword_;
+  Type instruction_type_;
   bool guard_predicate_ = false;
   bool guard_not_;
   std::string guard_register_;
@@ -41,7 +43,9 @@ class PtxInstruction {
   unsigned int GetId() const;
   std::vector<std::string> GetSrcRegister() const;
   std::string GetInstructionName() const;
+  InstructionKeyword GetInstructionKeyword() const;
+  Type GetInstructionType() const;
 };
 
-#endif //PTX_ANALYSER_SRC_PTX_INSTRUCTION_H_
+#endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_
 

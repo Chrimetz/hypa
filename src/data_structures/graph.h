@@ -2,8 +2,8 @@
 // Created by torben on 13.06.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_GRAPH_H_
-#define PTX_ANALYSER_SRC_GRAPH_H_
+#ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_GRAPH_H_
+#define PTX_ANALYSER_SRC_DATA_STRUCTURES_GRAPH_H_
 
 #include <map>
 #include <set>
@@ -206,4 +206,4 @@ std::set<T> Graph<T>::GetImportantRegisters() const {
   return importantList_;
 }
 
-#endif //PTX_ANALYSER_SRC_GRAPH_H_
+#endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_GRAPH_H_

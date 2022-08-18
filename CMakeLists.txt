@@ -16,12 +16,14 @@ if (BOOST)
 endif()
 
 set(SOURCES
-        src/ptx_instruction.cc src/ptx_instruction.h
-        src/ptx_program.cc src/ptx_program.h
+        src/ptx_structures/ptx_instruction.cc src/ptx_structures/ptx_instruction.h
+        src/ptx_structures/ptx_program.cc src/ptx_structures/ptx_program.h
         src/parser_tools.cc src/parser_tools.h
-        src/ptx_part.cc src/ptx_part.h
-        src/instruction_type.h
-        src/graph.h src/instruction_keyword.h)
+        src/ptx_structures/ptx_part.cc src/ptx_structures/ptx_part.h
+        src/data_structures/instruction_type.h
+        src/data_structures/graph.h src/data_structures/instruction_keyword.h
+        src/iss/iss.cc src/iss/iss.h
+        src/data_structures/ptx_register.h src/data_structures/ptx_register.cc)
 
 add_executable(ptx_analyser ${SOURCES} src/main.cc)
 
@@ -43,6 +45,15 @@ if(CMAKE_PROJECT_NAME STREQUAL ptx_analyser AND BUILD_TESTS)
             WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
     add_test(NAME RemoveCommas
             COMMAND test_ptx_analyser 4
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME PtxInstructionGetArgs
+            COMMAND test_ptx_analyser 5
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME PtxInstructionGetSrcRegister
+            COMMAND test_ptx_analyser 6
+            WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+    add_test(NAME IssAddInstruction
+            COMMAND test_ptx_analyser 7
             WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
 endif()
 

@@ -2,16 +2,16 @@
 // Created by torben on 13.05.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_PTX_PART_H_
-#define PTX_ANALYSER_SRC_PTX_PART_H_
+#ifndef PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PART_H_
+#define PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PART_H_
 
 #include <list>
 #include <map>
 
 #include "ptx_instruction.h"
-#include "type.h"
-#include "register_state.h"
-#include "graph.h"
+#include "../data_structures/type.h"
+#include "../data_structures/register_state.h"
+#include "../data_structures/graph.h"
 
 class PtxPart {
   unsigned int currentBlock_ = 0;
@@ -38,5 +38,5 @@ class PtxPart {
   void AddImportantInstruction(const PtxInstruction &i);
 };
 
-#endif //PTX_ANALYSER_SRC_PTX_PART_H_
+#endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PART_H_
 

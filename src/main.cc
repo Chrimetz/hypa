@@ -2,7 +2,7 @@
 #include <string>
 #include <fstream>
 
-#include "ptx_program.h"
+#include "ptx_structures/ptx_program.h"
 #include "parser_tools.h"
 
 const char *TypeToString(const Type &t) {
@@ -90,7 +90,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   std::cout << "Total Uses of Registers with type \"reg\": " << pp.GetNumberRegisters(kRegister) << std::endl;
   std::cout << std::endl;
 
-  std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << std::endl;
+  std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << " -> " << (((float) pp.GetNumberOfInstructionsToExecute())/((float) pp.instructions_))*100 << "%" << std::endl;
 
 #ifdef VERBOSE
   /*for (const PtxPart &p: pp.parts_) {

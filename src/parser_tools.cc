@@ -10,8 +10,8 @@
 #include <regex>
 #endif
 
-#include "register_state.h"
-#include "type.h"
+#include "data_structures/register_state.h"
+#include "data_structures/type.h"
 #include <iostream>
 
 /**
