@@ -29,6 +29,7 @@ enum InstructionKeyword {
   kEx2,
   kExit,
   kFma,
+  kFns,
   kIsspacep,
   kLd,
   kLdu,

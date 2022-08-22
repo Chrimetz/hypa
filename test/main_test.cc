@@ -5,6 +5,7 @@
 #include <string>
 #include <cassert>
 #include <cstring>
+#include <bitset>
 
 void TestIsComment() {
   std::string s1 = "// jasdlkfnoe";
@@ -162,21 +163,25 @@ void TestIssSmallPtx() {
   executionList.push_back(p5);
 
   std::map<std::string, PtxRegister> regs;
-  regs.insert(std::pair<std::string, PtxRegister>("%ctaid.x", PtxRegister(kU32, 2)));
-  regs.insert(std::pair<std::string, PtxRegister>("%tid.x", PtxRegister(kU32, 1)));
+  regs.insert(std::pair<std::string, PtxRegister>("%ctaid.x", PtxRegister(kU32, static_cast<uint32_t>(2))));
+  regs.insert(std::pair<std::string, PtxRegister>("%tid.x", PtxRegister(kU32, static_cast<uint32_t>(1))));
 
-  regs.insert(std::pair<std::string, PtxRegister>("%r1", PtxRegister(kU32, 0)));
-  regs.insert(std::pair<std::string, PtxRegister>("%r2", PtxRegister(kU32, 0)));
-  regs.insert(std::pair<std::string, PtxRegister>("%r6", PtxRegister(kU32, 0)));
-  regs.insert(std::pair<std::string, PtxRegister>("%r7", PtxRegister(kU32, 0)));
-  regs.insert(std::pair<std::string, PtxRegister>("%r8", PtxRegister(kU32, 0)));
-  regs.insert(std::pair<std::string, PtxRegister>("%p1", PtxRegister(kU32, 0)));
+  regs.insert(std::pair<std::string, PtxRegister>("%r1", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r2", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r6", PtxRegister(kU32, static_cast<uint32_t>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r7", PtxRegister(kU32, static_cast<uint32_t>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r8", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%p1", PtxRegister(kPred, false)));
+
+  regs.insert(std::pair<std::string, PtxRegister>("9", PtxRegister(kU32, static_cast<uint32_t>(9))));
+  regs.insert(std::pair<std::string, PtxRegister>("2", PtxRegister(kU32, static_cast<uint32_t>(2))));
+  regs.insert(std::pair<std::string, PtxRegister>("16384", PtxRegister(kU32, static_cast<uint32_t>(16384))));
 
   Iss::Execute(executionList, regs);
 
-  /*for (const auto &[name, reg] : regs) {
+  for (const auto &[name, reg] : regs) {
     std::cout << "  " << name << " " << reg << "\n";
-  }*/
+  }
 }
 
 int main(int argc, char *argv[]) {

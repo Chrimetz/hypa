@@ -25,25 +25,25 @@ std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
   // Remove Labels in front of the instruction
   size_t pos = line.find(':');
   if (pos != std::string::npos) {
-    mut_line = line.substr(pos + 1);
-    Trim(mut_line);
+	mut_line = line.substr(pos + 1);
+	Trim(mut_line);
   } else {
-    mut_line = line;
+	mut_line = line;
   }
 
   if (mut_line[0] == '@') {
-    guard_predicate_ = true;
-    size_t gpos = mut_line.find_first_of(" \t");
-    if (mut_line[1] == '!') {
-      guard_register_ = mut_line.substr(2, gpos - 2);
-      guard_not_ = true;
-    } else {
-      guard_register_ = mut_line.substr(1, gpos - 1);
-      guard_not_ = false;
-    }
+	guard_predicate_ = true;
+	size_t gpos = mut_line.find_first_of(" \t");
+	if (mut_line[1] == '!') {
+	  guard_register_ = mut_line.substr(2, gpos - 2);
+	  guard_not_ = true;
+	} else {
+	  guard_register_ = mut_line.substr(1, gpos - 1);
+	  guard_not_ = false;
+	}
 
-    mut_line = mut_line.substr(gpos);
-    Trim(mut_line);
+	mut_line = mut_line.substr(gpos);
+	Trim(mut_line);
   }
 
   // Remove whitespaces and other seperators
@@ -51,12 +51,12 @@ std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
   boost::sregex_token_iterator end;
 
   for (; i != end; ++i) {
-    v.push_back(*i);
+	v.push_back(*i);
   }
 
   // TODO: Good for the Graph but not ISS?!
   if (guard_predicate_) {
-    v.push_back(guard_register_);
+	v.push_back(guard_register_);
   }
 
   return v;
@@ -69,224 +69,226 @@ void PtxInstruction::HandleKeyword() {
   std::string keyword;
   size_t keyword_pos = first_arg.find('.');
   if (keyword_pos != std::string::npos) {
-    keyword = first_arg.substr(0, keyword_pos);
+	keyword = first_arg.substr(0, keyword_pos);
   }
 
   // get data type
   size_t start_data_type_pos = first_arg.find_last_of('.');
   if (start_data_type_pos == std::string::npos) {
-    instruction_type_ = kNoType;
+	instruction_type_ = kNoType;
   } else {
-    size_t data_type_pos = first_arg.find_first_of(" \t", start_data_type_pos);
-    std::string data_type = first_arg.substr(start_data_type_pos, data_type_pos - start_data_type_pos);
-    instruction_type_ = GetType(data_type);
+	size_t data_type_pos = first_arg.find_first_of(" \t", start_data_type_pos);
+	std::string data_type = first_arg.substr(start_data_type_pos, data_type_pos - start_data_type_pos);
+	instruction_type_ = GetType(data_type);
   }
 
   if (keyword == "abs") {
-    keyword_ = kAbs;
+	keyword_ = kAbs;
   } else if (keyword == "add") {
-    keyword_ = kAdd;
+	keyword_ = kAdd;
   } else if (keyword == "addc") {
-    keyword_ = kAddc;
+	keyword_ = kAddc;
   } else if (keyword == "and") {
-    keyword_ = kAnd;
+	keyword_ = kAnd;
   } else if (keyword == "atom") {
-    keyword_ = kAtom;
+	keyword_ = kAtom;
   } else if (keyword == "bar") {
-    keyword_ = kBar;
+	keyword_ = kBar;
   } else if (keyword == "bfe") {
-    keyword_ = kBfe;
+	keyword_ = kBfe;
   } else if (keyword == "bfi") {
-    keyword_ = kBfi;
+	keyword_ = kBfi;
   } else if (keyword == "bfind") {
-    keyword_ = kBfind;
+	keyword_ = kBfind;
   } else if (keyword == "bra") {
-    keyword_ = kBra;
+	keyword_ = kBra;
   } else if (keyword == "brev") {
-    keyword_ = kBrev;
+	keyword_ = kBrev;
   } else if (keyword == "brkpt") {
-    keyword_ = kBrkpt;
+	keyword_ = kBrkpt;
   } else if (keyword == "call") {
-    keyword_ = kCall;
+	keyword_ = kCall;
   } else if (keyword == "clz") {
-    keyword_ = kClz;
+	keyword_ = kClz;
   } else if (keyword == "cnot") {
-    keyword_ = kCnot;
+	keyword_ = kCnot;
   } else if (keyword == "copysign") {
-    keyword_ = kCopysign;
+	keyword_ = kCopysign;
   } else if (keyword == "cos") {
-    keyword_ = kCos;
+	keyword_ = kCos;
   } else if (keyword == "cvt") {
-    keyword_ = kCvt;
+	keyword_ = kCvt;
   } else if (keyword == "cvta") {
-    keyword_ = kCvta;
+	keyword_ = kCvta;
   } else if (keyword == "div") {
-    keyword_ = kDiv;
+	keyword_ = kDiv;
   } else if (keyword == "ex2") {
-    keyword_ = kEx2;
+	keyword_ = kEx2;
   } else if (keyword == "exit") {
-    keyword_ = kExit;
+	keyword_ = kExit;
   } else if (keyword == "fma") {
-    keyword_ = kFma;
+	keyword_ = kFma;
+  } else if (keyword == "fns") {
+	keyword_ = kFns;
   } else if (keyword == "isspacep") {
-    keyword_ = kIsspacep;
+	keyword_ = kIsspacep;
   } else if (keyword == "ld") {
-    keyword_ = kLd;
+	keyword_ = kLd;
   } else if (keyword == "ldu") {
-    keyword_ = kLdu;
+	keyword_ = kLdu;
   } else if (keyword == "lg2") {
-    keyword_ = kLg2;
+	keyword_ = kLg2;
   } else if (keyword == "mad") {
-    keyword_ = kMad;
+	keyword_ = kMad;
   } else if (keyword == "mad24") {
-    keyword_ = kMad24;
+	keyword_ = kMad24;
   } else if (keyword == "madc") {
-    keyword_ = kMadc;
+	keyword_ = kMadc;
   } else if (keyword == "max") {
-    keyword_ = kMax;
+	keyword_ = kMax;
   } else if (keyword == "membar") {
-    keyword_ = kMembar;
+	keyword_ = kMembar;
   } else if (keyword == "min") {
-    keyword_ = kMin;
+	keyword_ = kMin;
   } else if (keyword == "mov") {
-    keyword_ = kMov;
+	keyword_ = kMov;
   } else if (keyword == "mul") {
-    keyword_ = kMul;
+	keyword_ = kMul;
   } else if (keyword == "mul24") {
-    keyword_ = kMul24;
+	keyword_ = kMul24;
   } else if (keyword == "neg") {
-    keyword_ = kNeg;
+	keyword_ = kNeg;
   } else if (keyword == "not") {
-    keyword_ = kNot;
+	keyword_ = kNot;
   } else if (keyword == "or") {
-    keyword_ = kOr;
+	keyword_ = kOr;
   } else if (keyword == "pmevent") {
-    keyword_ = kPmevent;
+	keyword_ = kPmevent;
   } else if (keyword == "popc") {
-    keyword_ = kPopc;
+	keyword_ = kPopc;
   } else if (keyword == "prefetch") {
-    keyword_ = kPrefetch;
+	keyword_ = kPrefetch;
   } else if (keyword == "prefetchu") {
-    keyword_ = kPrefetchu;
+	keyword_ = kPrefetchu;
   } else if (keyword == "prmt") {
-    keyword_ = kPrmt;
+	keyword_ = kPrmt;
   } else if (keyword == "rcp") {
-    keyword_ = kRcp;
+	keyword_ = kRcp;
   } else if (keyword == "red") {
-    keyword_ = kRed;
+	keyword_ = kRed;
   } else if (keyword == "rem") {
-    keyword_ = kRem;
+	keyword_ = kRem;
   } else if (keyword == "ret") {
-    keyword_ = kRet;
+	keyword_ = kRet;
   } else if (keyword == "rsqrt") {
-    keyword_ = kRsqrt;
+	keyword_ = kRsqrt;
   } else if (keyword == "sad") {
-    keyword_ = kSad;
+	keyword_ = kSad;
   } else if (keyword == "selp") {
-    keyword_ = kSelp;
+	keyword_ = kSelp;
   } else if (keyword == "set") {
-    keyword_ = kSet;
+	keyword_ = kSet;
   } else if (keyword == "setp") {
-    keyword_ = kSetp;
+	keyword_ = kSetp;
   } else if (keyword == "shf") {
-    keyword_ = kShf;
+	keyword_ = kShf;
   } else if (keyword == "shfl") {
-    keyword_ = kShfl;
+	keyword_ = kShfl;
   } else if (keyword == "shl") {
-    keyword_ = kShl;
+	keyword_ = kShl;
   } else if (keyword == "shr") {
-    keyword_ = kShr;
+	keyword_ = kShr;
   } else if (keyword == "sin") {
-    keyword_ = kSin;
+	keyword_ = kSin;
   } else if (keyword == "slct") {
-    keyword_ = kSlct;
+	keyword_ = kSlct;
   } else if (keyword == "sqrt") {
-    keyword_ = kSqrt;
+	keyword_ = kSqrt;
   } else if (keyword == "st") {
-    keyword_ = kSt;
+	keyword_ = kSt;
   } else if (keyword == "sub") {
-    keyword_ = kSub;
+	keyword_ = kSub;
   } else if (keyword == "subc") {
-    keyword_ = kSubc;
+	keyword_ = kSubc;
   } else if (keyword == "suld") {
-    keyword_ = kSuld;
+	keyword_ = kSuld;
   } else if (keyword == "suq") {
-    keyword_ = kSuq;
+	keyword_ = kSuq;
   } else if (keyword == "sured") {
-    keyword_ = kSured;
+	keyword_ = kSured;
   } else if (keyword == "sust") {
-    keyword_ = kSust;
+	keyword_ = kSust;
   } else if (keyword == "testp") {
-    keyword_ = kTestp;
+	keyword_ = kTestp;
   } else if (keyword == "tex") {
-    keyword_ = kTex;
+	keyword_ = kTex;
   } else if (keyword == "tld4") {
-    keyword_ = kTld4;
+	keyword_ = kTld4;
   } else if (keyword == "trap") {
-    keyword_ = kTrap;
+	keyword_ = kTrap;
   } else if (keyword == "txq") {
-    keyword_ = kTxq;
+	keyword_ = kTxq;
   } else if (keyword == "vabsdiff2") {
-    keyword_ = kVabsdiff2;
+	keyword_ = kVabsdiff2;
   } else if (keyword == "vabsdiff4") {
-    keyword_ = kVabsdiff4;
+	keyword_ = kVabsdiff4;
   } else if (keyword == "vadd") {
-    keyword_ = kVadd;
+	keyword_ = kVadd;
   } else if (keyword == "vadd2") {
-    keyword_ = kVadd2;
+	keyword_ = kVadd2;
   } else if (keyword == "vadd4") {
-    keyword_ = kVadd4;
+	keyword_ = kVadd4;
   } else if (keyword == "vavrg2") {
-    keyword_ = kVavrg2;
+	keyword_ = kVavrg2;
   } else if (keyword == "vavrg4") {
-    keyword_ = kVavrg4;
+	keyword_ = kVavrg4;
   } else if (keyword == "vmad") {
-    keyword_ = kVmad;
+	keyword_ = kVmad;
   } else if (keyword == "vmax") {
-    keyword_ = kVmax;
+	keyword_ = kVmax;
   } else if (keyword == "vmax2") {
-    keyword_ = kVmax2;
+	keyword_ = kVmax2;
   } else if (keyword == "vmax4") {
-    keyword_ = kVmax4;
+	keyword_ = kVmax4;
   } else if (keyword == "vmin") {
-    keyword_ = kVmin;
+	keyword_ = kVmin;
   } else if (keyword == "vmin2") {
-    keyword_ = kVmin2;
+	keyword_ = kVmin2;
   } else if (keyword == "vmin4") {
-    keyword_ = kVmin4;
+	keyword_ = kVmin4;
   } else if (keyword == "vote") {
-    keyword_ = kVote;
+	keyword_ = kVote;
   } else if (keyword == "vset") {
-    keyword_ = kVset;
+	keyword_ = kVset;
   } else if (keyword == "vset2") {
-    keyword_ = kVset2;
+	keyword_ = kVset2;
   } else if (keyword == "vset4") {
-    keyword_ = kVset4;
+	keyword_ = kVset4;
   } else if (keyword == "vshl") {
-    keyword_ = kVshl;
+	keyword_ = kVshl;
   } else if (keyword == "vshr") {
-    keyword_ = kVshr;
+	keyword_ = kVshr;
   } else if (keyword == "vsub") {
-    keyword_ = kVsub;
+	keyword_ = kVsub;
   } else if (keyword == "vsub2") {
-    keyword_ = kVsub2;
+	keyword_ = kVsub2;
   } else if (keyword == "vsub4") {
-    keyword_ = kVsub4;
+	keyword_ = kVsub4;
   } else if (keyword == "xor") {
-    keyword_ = kXor;
+	keyword_ = kXor;
   }
 }
 
 std::string PtxInstruction::ExtractReg(const std::string &r) {
   if (r.front() == '[') {
-    size_t pos = r.find('+');
-    if (pos == std::string::npos) {
-      return r.substr(1, r.length() - 2);
-    } else {
-      return r.substr(1, pos - 1);
-    }
+	size_t pos = r.find('+');
+	if (pos == std::string::npos) {
+	  return r.substr(1, r.length() - 2);
+	} else {
+	  return r.substr(1, pos - 1);
+	}
   } else {
-    return r;
+	return r;
   }
 }
 
@@ -297,26 +299,26 @@ PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string na
   boost::smatch type;
   if (boost::regex_search(line, type, boost::regex(".[a-z][0-9][0-9] "))) {
 #else
-    std::smatch type;
-    if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
+	std::smatch type;
+	if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
 #endif
-    if (type[0].str().substr(1, 3) == "f32") {
-      bit_width_ = 32;
-      if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
-          || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
-          || name == "rsqrt" || name == "sin" || name == "cos" || name == "lg2" || name == "ex2" || name == "tanh") {
-        type_ = kFloatingPoint;
-      }
-    } else if (type[0].str().substr(1, 3) == "f64") {
-      bit_width_ = 64;
-      if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
-          || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
-          || name == "rsqrt") {
-        type_ = kFloatingPoint;
-      }
-    }
+	if (type[0].str().substr(1, 3) == "f32") {
+	  bit_width_ = 32;
+	  if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
+		  || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
+		  || name == "rsqrt" || name == "sin" || name == "cos" || name == "lg2" || name == "ex2" || name == "tanh") {
+		type_ = kFloatingPoint;
+	  }
+	} else if (type[0].str().substr(1, 3) == "f64") {
+	  bit_width_ = 64;
+	  if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
+		  || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
+		  || name == "rsqrt") {
+		type_ = kFloatingPoint;
+	  }
+	}
   } else {
-    // std::cout << "type not found: " << line << std::endl;
+	// std::cout << "type not found: " << line << std::endl;
   }
 
   args_ = GetArgs(line);
@@ -324,20 +326,20 @@ PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string na
 
   // TODO: Mark Registers?
   if (guard_predicate_) {
-    g.AddEdge(ExtractReg(args_[0].substr(1)), ExtractReg(args_[2]));
-    g.AddImportant(ExtractReg(args_[2]));
+	g.AddEdge(ExtractReg(args_[0].substr(1)), ExtractReg(args_[2]));
+	g.AddImportant(ExtractReg(args_[2]));
   } else {
-    switch (args_.size()) {
-      case 3:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        break;
-      case 4:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
-        break;
-      case 5:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[4]), ExtractReg(args_[1]));
-        break;
-    }
+	switch (args_.size()) {
+	  case 3:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
+		break;
+	  case 4:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
+		g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
+		break;
+	  case 5:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
+		g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
+		g.AddEdge(ExtractReg(args_[4]), ExtractReg(args_[1]));
+		break;
+	}
   }
 
   raw_line_ = std::move(line);
@@ -350,9 +352,9 @@ const std::string &PtxInstruction::GetRawLine() const {
 
 std::string PtxInstruction::GetDstRegister() const {
   if (args_.size() > 1) {
-    return args_[1];
+	return args_[1];
   } else {
-    return "";
+	return "";
   }
 }
 
@@ -370,9 +372,9 @@ std::vector<std::string> PtxInstruction::GetSrcRegister() const {
   }*/
 
   for (size_t i = 2; i < args_.size(); i++) {
-    if (1 || args_[i].front() == '[' || args_[i].front() == '%') {
-      v.push_back(args_[i]);
-    }
+	if (1 || args_[i].front() == '[' || args_[i].front() == '%') {
+	  v.push_back(args_[i]);
+	}
   }
 
   return v;
@@ -382,9 +384,9 @@ std::string PtxInstruction::GetInstructionName() const {
   std::string name(args_[0]);
   size_t pos = name.find('.');
   if (pos != std::string::npos) {
-    return name.substr(0, pos);
+	return name.substr(0, pos);
   } else {
-    return name;
+	return name;
   }
 }
 
@@ -415,5 +417,22 @@ InstructionKeyword PtxInstruction::GetInstructionKeyword() const {
 
 Type PtxInstruction::GetInstructionType() const {
   return instruction_type_;
+}
+
+std::vector<std::string> PtxInstruction::GetModifier() const {
+  std::string mut_line(args_[0]);
+  std::vector<std::string> v;
+
+  boost::sregex_token_iterator i(mut_line.begin(), mut_line.end(), boost::regex("[^.]+"), 0);
+  boost::sregex_token_iterator end;
+
+  // skip instruciton name
+  ++i;
+
+  for (; i != end; ++i) {
+	v.push_back(*i);
+  }
+
+  return v;
 }
 

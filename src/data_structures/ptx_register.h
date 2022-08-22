@@ -14,9 +14,9 @@ class PtxRegister {
   Type type_;
   boost::any value_;
 
+  explicit PtxRegister(Type type);
  public:
   PtxRegister();
-  PtxRegister(Type type);
   PtxRegister(Type type, boost::any value);
   friend std::ostream &operator<<(std::ostream &out, const PtxRegister &i);
 

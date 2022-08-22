@@ -12,7 +12,21 @@
 #include "../data_structures/ptx_register.h"
 
 class Iss {
-  static std::map<std::string, PtxRegister> &UnsignedIss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &U8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &U16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &U32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &U64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &S8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &S16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &S32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &S64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &B16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &B32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &B64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &PredIss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &F16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &F32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &F64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
  public:
   static std::map<std::string, PtxRegister> &Execute(const std::list<PtxInstruction>& instructions, std::map<std::string, PtxRegister> &regs);
 };
