@@ -3,13 +3,16 @@
 //
 
 #include "ptx_part.h"
+#include "../data_structures/ptx_register.h"
+#include "../iss/iss.h"
 
 #include <ranges>
 #include <boost/regex.hpp>
 #include <iostream>
 
-PtxPart::PtxPart(unsigned int x, unsigned int y, unsigned int z) {
+PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z) {
   threads_ = x * y * z;
+  ctaid_x = id;
 }
 
 void PtxPart::AddInstruction(PtxInstruction instruction) {
@@ -59,14 +62,14 @@ void PtxPart::AddRegister(const std::string &name, Type type, RegisterState stat
     std::cout << "Range: " << range << std::endl;
 #endif
     for (int i = 0; i < range; i++) {
-      regState_[mname[0] + std::to_string(i)] = state;
-      regType_[mname[0] + std::to_string(i)] = type;
-      regUses_[mname[0] + std::to_string(i)] = 0;
+      regState_["%" + mname[0] + std::to_string(i)] = state;
+      regType_["%" + mname[0] + std::to_string(i)] = type;
+      regUses_["%" + mname[0] + std::to_string(i)] = 0;
     }
   } else {
-    regState_[mname[0]] = state;
-    regType_[mname[0]] = type;
-    regUses_[mname[0]] = 0;
+    regState_["%" + mname[0]] = state;
+    regType_["%" + mname[0]] = type;
+    regUses_["%" + mname[0]] = 0;
   }
 }
 
@@ -114,17 +117,68 @@ void PtxPart::Execute() {
 	std::cout << "    " << i << "\n";
   }*/
 
-  std::cout << "  InstructionList: " << instructionGraph_.GetAncestorsOfImportantRegisters().size() << "\n";
-  for (const auto &i : instructionGraph_.GetAncestorsOfImportantRegisters()) {
-	std::cout << "    " << i << "\n";
+  //std::cout << "  InstructionList: " << instructionGraph_.GetAncestorsOfImportantRegisters().size() << "\n";
+
+  std::map<std::string, PtxRegister> regs;
+  std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportantRegisters();
+
+  for (const auto &p : registerGraph_.GetAncestorsOfImportantRegisters()) {
+	switch (regType_[p]) {
+	  case kU8:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint8_t>(0));
+		break;
+	  case kU16:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint16_t>(0));
+		break;
+	  case kU32:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint32_t>(0));
+		break;
+	  case kU64:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint64_t>(0));
+		break;
+	  case kS8:
+		regs[p] = PtxRegister(regType_[p], static_cast<int8_t>(0));
+		break;
+	  case kS16:
+		regs[p] = PtxRegister(regType_[p], static_cast<int16_t>(0));
+		break;
+	  case kS32:
+		regs[p] = PtxRegister(regType_[p], static_cast<int32_t>(0));
+		break;
+	  case kS64:
+		regs[p] = PtxRegister(regType_[p], static_cast<int64_t>(0));
+		break;
+	  case kB8:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint8_t>(0));
+		break;
+	  case kB16:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint16_t>(0));
+		break;
+	  case kB32:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint32_t>(0));
+		break;
+	  case kB64:
+		regs[p] = PtxRegister(regType_[p], static_cast<uint64_t>(0));
+		break;
+	  case kPred:
+		regs[p] = PtxRegister(regType_[p], false);
+		break;
+	  default:
+		std::cerr << "No default value for this datatype: " << regType_[p] << "\n";
+	}
   }
+
+  regs["%ctaid.x"] = PtxRegister(kU32, ctaid_x);
+  regs["%tid.x"] = PtxRegister(kU32, static_cast<uint32_t>(0));
+
+  Iss::Execute(ins, regs);
 }
 
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
 
   for (const auto &s : src) {
-	for (auto & block : std::ranges::reverse_view(blocks_)) {
+	for (auto &block : std::ranges::reverse_view(blocks_)) {
 	  bool breakLoop = false;
 	  for (auto instrIt = block.second.rbegin(); instrIt != block.second.rend(); ++instrIt) {
 		//TODO: Undependent instructions (e.g. bra.uni) are not included in the graph

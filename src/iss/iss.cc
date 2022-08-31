@@ -2,10 +2,9 @@
 // Created by torben on 11.07.22.
 //
 
-#include <bitset>
 #include "iss.h"
 
-std::map<std::string, PtxRegister> &Iss::Execute(const std::list<PtxInstruction> &instructions,
+std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> &instructions,
                                                  std::map<std::string, PtxRegister> &regs) {
 
   for (const PtxInstruction &i : instructions) {
@@ -217,7 +216,6 @@ std::map<std::string, PtxRegister> &Iss::U32Iss(const PtxInstruction &i,
   uint32_t dst;
 
   uint64_t double_size_dst;
-  std::bitset<32> bs0;
   bool pred;
 
   switch (i.GetInstructionKeyword()) {
@@ -333,11 +331,10 @@ std::map<std::string, PtxRegister> &Iss::U32Iss(const PtxInstruction &i,
 	case kBfind:
 	  //TODO: shiftamt
 	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
-	  bs0 = src0;
 
 	  dst = 4294967295;
 	  for (int j=31; j>-1; j--) {
-		if (bs0.test(j)) {
+		if ((src0 >> j) & 1) {
 		  dst = j;
 		  break;
 		}
@@ -347,16 +344,7 @@ std::map<std::string, PtxRegister> &Iss::U32Iss(const PtxInstruction &i,
 	// Comparison and Selection Instructions
 	// ..
 	case kSetp:
-	  switch (regs[i.GetSrcRegister()[0]].GetType()) {
-		case kB32:
-		  src0 = static_cast<uint32_t>(boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue()).to_ulong());
-		  break;
-		case kU32:
-		  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		default:
-		  std::cerr << "Register " << i.GetSrcRegister()[0] << " has wrong datatype\n";
-	  }
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
 	  src1 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  if (i.GetModifier()[0] == "lt") {
@@ -431,7 +419,6 @@ std::map<std::string, PtxRegister> &Iss::U64Iss(const PtxInstruction &i,
   uint64_t dst;
   uint32_t dst_32;
   __uint128_t double_size_dst;
-  std::bitset<64> bs0;
 
   switch (i.GetInstructionKeyword()) {
 	// Integer Arithmetic Instructions
@@ -515,11 +502,10 @@ std::map<std::string, PtxRegister> &Iss::U64Iss(const PtxInstruction &i,
 	case kBfind:
 	  //TODO: shiftamt
 	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
-	  bs0 = src0;
 
 	  dst_32 = 4294967295;
 	  for (int j=63; j>-1; j--) {
-		if (bs0.test(j)) {
+		if ((src0 >> j) & 1) {
 		  dst_32 = j;
 		  break;
 		}
@@ -761,7 +747,6 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
   int32_t dst;
   uint32_t dst_u32;
   int64_t double_size_dst;
-  std::bitset<32> bs0;
 
   switch (i.GetInstructionKeyword()) {
 	// Integer Arithmetic Instructions
@@ -892,11 +877,10 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
 	case kBfind:
 	  //TODO: shiftamt
 	  src0 = boost::any_cast<int32_t>(regs[i.GetSrcRegister()[0]].GetValue());
-	  bs0 = src0;
 
 	  dst_u32 = 4294967295;
 	  for (int j=31; j>-1; j--) {
-		if (bs0.test(j)) {
+		if ((src0 >> j) & 1) {
 		  dst_u32 = j;
 		  break;
 		}
@@ -950,7 +934,6 @@ std::map<std::string, PtxRegister> &Iss::S64Iss(const PtxInstruction &i,
   int64_t dst;
   __int128_t double_size_dst;
   uint32_t dst_u32;
-  std::bitset<32> bs0;
 
   switch (i.GetInstructionKeyword()) {
 	// Integer Arithmetic Instructions
@@ -1046,11 +1029,10 @@ std::map<std::string, PtxRegister> &Iss::S64Iss(const PtxInstruction &i,
 	case kBfind:
 	  //TODO: shiftamt
 	  src0 = boost::any_cast<int64_t>(regs[i.GetSrcRegister()[0]].GetValue());
-	  bs0 = src0;
 
 	  dst_u32 = 4294967295;
 	  for (int j=63; j>-1; j--) {
-		if (bs0.test(j)) {
+		if ((src0 >> j) & 1) {
 		  dst_u32 = j;
 		  break;
 		}
@@ -1098,9 +1080,9 @@ std::map<std::string, PtxRegister> &Iss::S64Iss(const PtxInstruction &i,
 
 std::map<std::string, PtxRegister> &Iss::B16Iss(const PtxInstruction &i,
 												std::map<std::string, PtxRegister> &regs) {
-  std::bitset<16> src0;
-  std::bitset<16> src1;
-  std::bitset<16> dst;
+  uint16_t src0;
+  uint16_t src1;
+  uint16_t dst;
 
   uint32_t u32;
 
@@ -1108,30 +1090,21 @@ std::map<std::string, PtxRegister> &Iss::B16Iss(const PtxInstruction &i,
 	// Logic and Shift Instructions
 	// ...
 	case kOr:
-	  src0 = boost::any_cast<std::bitset<16>>(regs[i.GetSrcRegister()[0]].GetValue());
-	  src1 = boost::any_cast<std::bitset<16>>(regs[i.GetSrcRegister()[1]].GetValue());
+	  src0 = boost::any_cast<uint16_t>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src1 = boost::any_cast<uint16_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 | src1;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShl:
-	  switch (regs[i.GetSrcRegister()[0]].GetType()) {
-		case kB16:
-		  src0 = boost::any_cast<std::bitset<16>>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		case kU16:
-		  src0 = boost::any_cast<uint16_t>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		default:
-		  std::cerr << "Register " << i.GetSrcRegister()[0] << " has wrong datatype\n";
-	  }
+	  src0 = boost::any_cast<uint16_t>(regs[i.GetSrcRegister()[0]].GetValue());
 	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 << u32;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShr:
-	  src0 = boost::any_cast<std::bitset<16>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint16_t>(regs[i.GetSrcRegister()[0]].GetValue());
 	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 >> u32;
@@ -1146,30 +1119,31 @@ std::map<std::string, PtxRegister> &Iss::B16Iss(const PtxInstruction &i,
 
 std::map<std::string, PtxRegister> &Iss::B32Iss(const PtxInstruction &i,
 												std::map<std::string, PtxRegister> &regs) {
-  std::bitset<32> src0;
-  std::bitset<32> src1;
-  std::bitset<32> dst;
-
-  uint32_t u32;
-  /*int32_t i32;
-  int32_t i32_2;*/
+  uint32_t src0;
+  uint32_t src1;
+  uint32_t dst;
 
   switch (i.GetInstructionKeyword()) {
 	// Integer Arithmetic Instructions
 	case kPopc:
-	  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
 
-	  u32 = src0.count();
-	  regs[i.GetDstRegister()].SetValue(u32);
+	  dst = 0;
+	  for (int pos=31; pos>-1; pos--) {
+		if ((src0 >> pos) & 1) {
+		  ++dst;
+		}
+	  }
+	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kClz:
-	  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
 
-	  u32 = 0;
-	  for (int pos=31; pos>-1 && !src0.test(pos); pos--) {
-		++u32;
+	  dst = 0;
+	  for (int pos=31; pos>-1 && !(src0 >> pos); pos--) {
+		++dst;
 	  }
-	  regs[i.GetDstRegister()].SetValue(u32);
+	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	/*case kFns:
 	  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]]);
@@ -1194,33 +1168,24 @@ std::map<std::string, PtxRegister> &Iss::B32Iss(const PtxInstruction &i,
 	  // Logic and Shift Instructions
 	  // ...
 	case kOr:
-	  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue());
-	  src1 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[1]].GetValue());
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src1 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 | src1;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShl:
-	  switch (regs[i.GetSrcRegister()[0]].GetType()) {
-		case kB32:
-		  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		case kU32:
-		  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		default:
-		  std::cerr << "Register " << i.GetSrcRegister()[0] << " has wrong datatype\n";
-	  }
-	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src1 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
-	  dst = src0 << u32;
+	  dst = src0 << src1;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShr:
-	  src0 = boost::any_cast<std::bitset<32>>(regs[i.GetSrcRegister()[0]].GetValue());
-	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
+	  src0 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src1 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
-	  dst = src0 >> u32;
+	  dst = src0 >> src1;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	default:
@@ -1232,9 +1197,9 @@ std::map<std::string, PtxRegister> &Iss::B32Iss(const PtxInstruction &i,
 
 std::map<std::string, PtxRegister> &Iss::B64Iss(const PtxInstruction &i,
 												std::map<std::string, PtxRegister> &regs) {
-  std::bitset<64> src0;
-  std::bitset<64> src1;
-  std::bitset<64> dst;
+  uint64_t src0;
+  uint64_t src1;
+  uint64_t dst;
   uint32_t dst_32;
 
   uint32_t u32;
@@ -1242,16 +1207,21 @@ std::map<std::string, PtxRegister> &Iss::B64Iss(const PtxInstruction &i,
   switch (i.GetInstructionKeyword()) {
 	// Integer Arithmetic Instructions
 	case kPopc:
-	  src0 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
 
-	  dst_32 = src0.count();
+	  dst = 0;
+	  for (int pos=63; pos>-1; pos--) {
+		if ((src0 >> pos) & 1) {
+		  ++dst;
+		}
+	  }
 	  regs[i.GetDstRegister()].SetValue(dst_32);
 	  break;
 	case kClz:
-	  src0 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
 
 	  dst_32 = 0;
-	  for (int pos=63; pos>-1 && !src0.test(pos); pos--) {
+	  for (int pos=63; pos>-1 && !(src0 >> pos); pos--) {
 		++dst_32;
 	  }
 	  regs[i.GetDstRegister()].SetValue(dst_32);
@@ -1259,30 +1229,21 @@ std::map<std::string, PtxRegister> &Iss::B64Iss(const PtxInstruction &i,
 	  // Logic and Shift Instructions
 	  // ...
 	case kOr:
-	  src0 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[0]].GetValue());
-	  src1 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[1]].GetValue());
+	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src1 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 | src1;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShl:
-	  switch (regs[i.GetSrcRegister()[0]].GetType()) {
-		case kB64:
-		  src0 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		case kU64:
-		  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
-		  break;
-		default:
-		  std::cerr << "Register " << i.GetSrcRegister()[0] << " has wrong datatype\n";
-	  }
+	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
 	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 << u32;
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  break;
 	case kShr:
-	  src0 = boost::any_cast<std::bitset<64>>(regs[i.GetSrcRegister()[0]].GetValue());
+	  src0 = boost::any_cast<uint64_t>(regs[i.GetSrcRegister()[0]].GetValue());
 	  u32 = boost::any_cast<uint32_t>(regs[i.GetSrcRegister()[1]].GetValue());
 
 	  dst = src0 >> u32;

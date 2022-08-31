@@ -2,17 +2,13 @@
 // Created by torben on 20.07.22.
 //
 
-#include <bitset>
 #include "ptx_register.h"
 
 std::ostream &operator<<(std::ostream &out, const PtxRegister &p) {
   out << "<PTX Register[type: " << p.GetType() << ",value: ";
   switch (p.GetType()) {
-	case kU32:
+  	case kU32: case kB32:
 	  out << boost::any_cast<uint32_t>(p.GetValue());
-	  break;
-	case kB32:
-	  out << boost::any_cast<std::bitset<32>>(p.GetValue());
 	  break;
 	case kPred:
 	  out << (boost::any_cast<bool>(p.GetValue()) ? "true" : "false");

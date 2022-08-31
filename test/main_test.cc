@@ -5,7 +5,6 @@
 #include <string>
 #include <cassert>
 #include <cstring>
-#include <bitset>
 
 void TestIsComment() {
   std::string s1 = "// jasdlkfnoe";
@@ -126,8 +125,8 @@ void TestIssAddInstruction() {
   Graph<std::string> g1;
   PtxInstruction p1(0, "add.s64 %rd1, %rd2, %rd3;", "add", g1);
 
-  std::list<PtxInstruction> executionList;
-  executionList.push_back(p1);
+  std::set<PtxInstruction> executionList;
+  executionList.insert(p1);
 
   Iss i;
 
@@ -154,23 +153,23 @@ void TestIssSmallPtx() {
   PtxInstruction p4(4, "or.b32  	%r2, %r1, %r8;", "or", g1);
   PtxInstruction p5(5, "setp.lt.u32 	%p1, %r2, 16384;", "setp", g1);
 
-  std::list<PtxInstruction> executionList;
-  executionList.push_back(p0);
-  executionList.push_back(p1);
-  executionList.push_back(p2);
-  executionList.push_back(p3);
-  executionList.push_back(p4);
-  executionList.push_back(p5);
+  std::set<PtxInstruction> executionList;
+  executionList.insert(p0);
+  executionList.insert(p1);
+  executionList.insert(p2);
+  executionList.insert(p3);
+  executionList.insert(p4);
+  executionList.insert(p5);
 
   std::map<std::string, PtxRegister> regs;
   regs.insert(std::pair<std::string, PtxRegister>("%ctaid.x", PtxRegister(kU32, static_cast<uint32_t>(2))));
   regs.insert(std::pair<std::string, PtxRegister>("%tid.x", PtxRegister(kU32, static_cast<uint32_t>(1))));
 
-  regs.insert(std::pair<std::string, PtxRegister>("%r1", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
-  regs.insert(std::pair<std::string, PtxRegister>("%r2", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r1", PtxRegister(kB32, static_cast<uint32_t>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r2", PtxRegister(kB32, static_cast<uint32_t>(0))));
   regs.insert(std::pair<std::string, PtxRegister>("%r6", PtxRegister(kU32, static_cast<uint32_t>(0))));
   regs.insert(std::pair<std::string, PtxRegister>("%r7", PtxRegister(kU32, static_cast<uint32_t>(0))));
-  regs.insert(std::pair<std::string, PtxRegister>("%r8", PtxRegister(kB32, static_cast<std::bitset<32>>(0))));
+  regs.insert(std::pair<std::string, PtxRegister>("%r8", PtxRegister(kB32, static_cast<uint32_t>(0))));
   regs.insert(std::pair<std::string, PtxRegister>("%p1", PtxRegister(kPred, false)));
 
   regs.insert(std::pair<std::string, PtxRegister>("9", PtxRegister(kU32, static_cast<uint32_t>(9))));

@@ -28,7 +28,7 @@ class Iss {
   static std::map<std::string, PtxRegister> &F32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &F64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
  public:
-  static std::map<std::string, PtxRegister> &Execute(const std::list<PtxInstruction>& instructions, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &Execute(const std::set<PtxInstruction>& instructions, std::map<std::string, PtxRegister> &regs);
 };
 
 #endif //PTX_ANALYSER_SRC_ISS_ISS_H_

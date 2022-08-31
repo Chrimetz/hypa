@@ -10,7 +10,7 @@
 void PtxProgram::AddInstruction(const PtxInstruction &i) {
   ++instructions_;
   if (parts_.empty()) {
-    PtxPart p = PtxPart(1, 1, 1);
+    PtxPart p = PtxPart(0, 1, 1, 1);
     parts_.push_back(p);
   }
   parts_[parts_.size() - 1].AddInstruction(i);
@@ -19,7 +19,7 @@ void PtxProgram::AddInstruction(const PtxInstruction &i) {
 
 void PtxProgram::InitializeNewPart(unsigned int x, unsigned int y, unsigned int z) {
   threads_ += x * y * z;
-  PtxPart p = PtxPart(x, y, z);
+  PtxPart p = PtxPart(parts_.size(), x, y, z);
   parts_.push_back(p);
 }
 
@@ -85,7 +85,7 @@ void PtxProgram::AddRegister(const std::string &name, Type type, RegisterState s
     }
   } else {
     if (parts_.empty()) {
-      PtxPart p = PtxPart(1, 1, 1);
+      PtxPart p = PtxPart(0, 1, 1, 1);
       parts_.push_back(p);
     }
     parts_[parts_.size() - 1].AddRegister(name, type, state);

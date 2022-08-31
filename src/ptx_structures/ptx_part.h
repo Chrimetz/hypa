@@ -14,6 +14,7 @@
 #include "../data_structures/graph.h"
 
 class PtxPart {
+  uint32_t ctaid_x;
   unsigned int currentBlock_ = 0;
   Graph<std::string> registerGraph_;
   Graph<PtxInstruction> instructionGraph_;
@@ -24,7 +25,7 @@ class PtxPart {
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
 
-  PtxPart(unsigned int x, unsigned int y, unsigned int z);
+  PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock();
   void AddInstruction(PtxInstruction instruction);
   void AddRegister(const std::string &name, Type type, RegisterState state);

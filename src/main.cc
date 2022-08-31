@@ -92,6 +92,8 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
 
   std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << " -> " << (((float) pp.GetNumberOfInstructionsToExecute())/((float) pp.instructions_))*100 << "%" << std::endl;
 
+  //pp.parts_[0].Execute();
+
 #ifdef VERBOSE
   /*for (const PtxPart &p: pp.parts_) {
     std::cout << "New Part\n";
@@ -166,6 +168,9 @@ void HandleFilename(const std::string &filename) {
   }
 
   pp.ExportGraphs(graph_path);
+  for (auto &p : pp.parts_) {
+	p.Execute();
+  }
 
 #if VERBOSE
   std::cout << "\n";
