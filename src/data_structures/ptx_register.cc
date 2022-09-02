@@ -33,6 +33,10 @@ PtxRegister::PtxRegister(Type type, boost::any value) {
   value_ = value;
 }
 
+void PtxRegister::SetType(Type type) {
+  type_ = type;
+}
+
 Type PtxRegister::GetType() const {
   return type_;
 }

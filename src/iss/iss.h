@@ -13,20 +13,27 @@
 
 class Iss {
   static std::map<std::string, PtxRegister> &U8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &U16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &U32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &U64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &UB16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &UB32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &UB64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &S8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &S16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &S32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &S64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &B16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &B32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
-  static std::map<std::string, PtxRegister> &B64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &PredIss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &F16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &F32Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
   static std::map<std::string, PtxRegister> &F64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);
+
+  static int8_t CastWrapperS8(const PtxRegister &reg);
+  static int16_t CastWrapperS16(const PtxRegister &reg);
+  static int32_t CastWrapperS32(const PtxRegister &reg);
+  static int64_t CastWrapperS64(const PtxRegister &reg);
+  static uint8_t CastWrapperU8(const PtxRegister &reg);
+  static uint16_t CastWrapperUB16(const PtxRegister &reg);
+  static uint32_t CastWrapperUB32(const PtxRegister &reg);
+  static uint64_t CastWrapperUB64(const PtxRegister &reg);
+  static bool CastWrapperPred(const PtxRegister &reg);
  public:
   static std::map<std::string, PtxRegister> &Execute(const std::set<PtxInstruction>& instructions, std::map<std::string, PtxRegister> &regs);
 };

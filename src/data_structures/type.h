@@ -7,34 +7,34 @@
 
 enum Type {
   // Signed Integer
-  kS8,
-  kS16,
-  kS32,
-  kS64,
+  kS8,     // 0
+  kS16,    // 1
+  kS32,    // 2
+  kS64,    // 3
 
   // Unsigned Integer
-  kU8,
-  kU16,
-  kU32,
-  kU64,
+  kU8,     // 4
+  kU16,    // 5
+  kU32,    // 6
+  kU64,    // 7
 
   // Floating Point
-  kF16,
-  kF16X2,
-  kF32,
-  kF64,
+  kF16,    // 8
+  kF16X2,  // 9
+  kF32,    // 10
+  kF64,    // 11
 
   // Bits (untyped)
-  kB8,
-  kB16,
-  kB32,
-  kB64,
+  kB8,     // 12
+  kB16,    // 13
+  kB32,    // 14
+  kB64,    // 15
 
   // Predicate
-  kPred,
+  kPred,   // 16
 
   // NoType
-  kNoType,
+  kNoType, // 17
 };
 
 #endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_TYPE_H_

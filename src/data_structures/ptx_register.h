@@ -20,6 +20,7 @@ class PtxRegister {
   PtxRegister(Type type, boost::any value);
   friend std::ostream &operator<<(std::ostream &out, const PtxRegister &i);
 
+  void SetType(Type type);
   Type GetType() const;
   void SetValue(boost::any value);
   boost::any GetValue() const;
