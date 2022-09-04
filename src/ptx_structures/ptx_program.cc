@@ -23,8 +23,8 @@ void PtxProgram::InitializeNewPart(unsigned int x, unsigned int y, unsigned int 
   parts_.push_back(p);
 }
 
-void PtxProgram::InitializeNewBlock() {
-  parts_[parts_.size() - 1].InitializeNewBlock();
+void PtxProgram::InitializeNewBlock(const std::string &name) {
+  parts_[parts_.size() - 1].InitializeNewBlock(name);
 }
 
 unsigned int PtxProgram::GetInstructionsAllThreads() {

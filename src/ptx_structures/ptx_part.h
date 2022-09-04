@@ -20,14 +20,14 @@ class PtxPart {
   Graph<PtxInstruction> instructionGraph_;
  public:
   unsigned int threads_;
-  std::map<unsigned int, std::list<PtxInstruction>> blocks_;
+  std::map<std::pair<unsigned int, std::string>, std::list<PtxInstruction>> blocks_;
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
-  void InitializeNewBlock();
-  void AddInstruction(PtxInstruction instruction);
+  void InitializeNewBlock(const std::string &name);
+  void AddInstruction(const PtxInstruction &i);
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs) const;
   Graph<std::string> &GetRegisterGraphRef();

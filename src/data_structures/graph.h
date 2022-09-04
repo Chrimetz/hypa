@@ -26,7 +26,7 @@ class Graph {
   void ExportDotFile(const std::string &filename) const;
   void PrintRawGraph() const;
   std::set<T> GetAncestorsOfImportantRegisters() const;
-  std::set<T> GetImportantRegisters() const;
+  std::set<T> GetImportant() const;
 };
 
 template<typename T>
@@ -202,7 +202,7 @@ std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() const {
 }
 
 template<typename T>
-std::set<T> Graph<T>::GetImportantRegisters() const {
+std::set<T> Graph<T>::GetImportant() const {
   return importantList_;
 }
 

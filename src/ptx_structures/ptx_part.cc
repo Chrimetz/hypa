@@ -15,22 +15,27 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
   ctaid_x = id;
 }
 
-void PtxPart::AddInstruction(PtxInstruction instruction) {
-  blocks_[currentBlock_].push_back(instruction);
+void PtxPart::AddInstruction(const PtxInstruction &i) {
+  if (blocks_.empty()) {
+	std::pair<unsigned int, std::string> p(0, "");
+	blocks_.insert({p, std::list<PtxInstruction>({i})});
+  } else {
+	blocks_.rbegin()->second.push_back(i);
+  }
 
   boost::sregex_token_iterator
-      i(instruction.GetRawLine().begin(), instruction.GetRawLine().end(), boost::regex("%[a-zA-Z0-9]*"), 0);
+      sregx_it(i.GetRawLine().begin(), i.GetRawLine().end(), boost::regex("%[a-zA-Z0-9]*"), 0);
   boost::sregex_token_iterator end;
 
 #if VERBOSE
   std::cout << "Register Search - ";
 #endif
-  for (; i != end; ++i) {
+  for (; sregx_it != end; ++sregx_it) {
 #if VERBOSE
     std::cout << ":" << *i << ":";
 #endif
     std::map<std::string, unsigned int>::iterator mit;
-    std::string name(*i);
+    std::string name(*sregx_it);
 
     mit = regUses_.find(name.substr(1));
     if (mit != regUses_.end()) {
@@ -42,8 +47,9 @@ void PtxPart::AddInstruction(PtxInstruction instruction) {
 #endif
 }
 
-void PtxPart::InitializeNewBlock() {
-  ++currentBlock_;
+void PtxPart::InitializeNewBlock(const std::string &name) {
+  std::pair<unsigned int, std::string> p(++currentBlock_, name);
+  blocks_.insert({p, std::list<PtxInstruction>()});
 }
 
 void PtxPart::AddRegister(const std::string &name, Type type, RegisterState state) {
@@ -171,7 +177,52 @@ void PtxPart::Execute() {
   regs["%ctaid.x"] = PtxRegister(kU32, ctaid_x);
   regs["%tid.x"] = PtxRegister(kU32, static_cast<uint32_t>(0));
 
+  unsigned int block_pointer = 0;
+  bool pointer_changed = false;
+
   Iss::Execute(ins, regs);
+
+  std::cout << "%p1: " << regs["%p1"] << "\n";
+
+  for (const auto &i : instructionGraph_.GetImportant()) {
+	if (pointer_changed) {
+	  break;
+	}
+	if (i.HasGuard()) {
+	  if (boost::any_cast<bool>(regs[i.GetGuardRegister()].GetValue())) {
+		for (const auto &p : blocks_) {
+		  if (p.first.second == i.GetDstRegister()) {
+			block_pointer = p.first.first;
+			pointer_changed = true;
+			break;
+		  }
+		}
+	  }
+	} else {
+	  for (const auto &p : blocks_) {
+		if (p.first.second == i.GetDstRegister()) {
+		  block_pointer = p.first.first;
+		  pointer_changed = true;
+		  break;
+		}
+	  }
+	}
+  }
+
+  std::cout << "Block Pointer at " << block_pointer << " with the name ";
+  for (const auto &p : blocks_) {
+	if (p.first.first == block_pointer) {
+	  std::cout << p.first.second;
+	}
+  }
+  std::cout << "\n";
+
+  /*for (const auto &p : blocks_) {
+	std::cout << "Block " << p.first.first << " aka. " << p.first.second << "\n";
+	  for (const auto &i : p.second) {
+		std::cout << "  " << i.GetRawLine() << "\n";
+	  }
+  }*/
 }
 
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {

@@ -167,10 +167,13 @@ void HandleFilename(const std::string &filename) {
     graph_path += filename.substr(pos + 1);
   }
 
-  pp.ExportGraphs(graph_path);
-  for (auto &p : pp.parts_) {
-	p.Execute();
-  }
+  /*pp.ExportGraphs(graph_path);
+  unsigned int i = 0;
+  for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
+	std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
+	p->Execute();
+  }*/
+  pp.parts_[1].Execute();
 
 #if VERBOSE
   std::cout << "\n";

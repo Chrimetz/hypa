@@ -243,7 +243,7 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
                       kTextureMemory);
     }
   } else if (IsLabel(line)) {
-    ptx.InitializeNewBlock();
+    ptx.InitializeNewBlock(line.substr(0, line.size()-1));
   // TODO: What if { or } is not the only character in the line
   } else if (line == "{") {
     ptx.SetGlobalDefinitions(false);

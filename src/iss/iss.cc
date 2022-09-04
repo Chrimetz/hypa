@@ -269,11 +269,23 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
 												 std::map<std::string, PtxRegister> &regs) {
 
   for (const PtxInstruction &i : instructions) {
-	std::cout << "Starting to Execute: " << i.GetRawLine() << "\n";
+	std::cout << "\tStarting to Execute: " << i.GetRawLine() << "\n";
 
 	for (const auto &r : i.GetSrcRegister()) {
 	  if (r[0] != '%') {
-		  regs[r] = PtxRegister(kU64, static_cast<uint64_t>(std::stoi(r)));
+		  if (r[0] == '[') {
+			size_t pos_plus = r.find('+');
+			size_t pos_minus = r.find('-');
+			if (pos_plus != std::string::npos) {
+			  std::cout << "Reg: " << r.substr(1, pos_plus-1) << " Offset(+): " << r.substr(pos_plus+1, r.size()-pos_plus-2) << "\n";
+			} else if (pos_minus != std::string::npos) {
+			  std::cout << "Reg: " << r.substr(1, pos_minus-1) << " Offset(-): " << r.substr(pos_minus+1, r.size()-pos_minus-2) << "\n";
+			} else {
+			  std::cout << "Reg: " << r.substr(1,r.size()-2) << "\n";
+			}
+		  } else {
+			regs[r] = PtxRegister(kU64, static_cast<uint64_t>(std::stoi(r)));
+		  }
 	  }
 	}
 
@@ -482,7 +494,7 @@ std::map<std::string, PtxRegister> &Iss::UB16Iss(const PtxInstruction &i,
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  regs[i.GetDstRegister()].SetType(kU16);
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -772,7 +784,7 @@ std::map<std::string, PtxRegister> &Iss::UB32Iss(const PtxInstruction &i,
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  regs[i.GetDstRegister()].SetType(kU32);
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -972,7 +984,7 @@ std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  regs[i.GetDstRegister()].SetType(kU64);
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1024,7 +1036,7 @@ std::map<std::string, PtxRegister> &Iss::U8Iss(const PtxInstruction &i,
 		regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
 	  }*/
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1076,7 +1088,7 @@ std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i,
 		regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
 	  }*/
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1231,7 +1243,7 @@ std::map<std::string, PtxRegister> &Iss::S16Iss(const PtxInstruction &i,
 		regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
 	  }*/
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1449,7 +1461,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
 		regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
 	  }*/
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1610,7 +1622,7 @@ std::map<std::string, PtxRegister> &Iss::S64Iss(const PtxInstruction &i,
 		regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
 	  }*/
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;
@@ -1639,7 +1651,7 @@ std::map<std::string, PtxRegister> &Iss::PredIss(const PtxInstruction &i,
 	  regs[i.GetDstRegister()].SetValue(dst);
 	  regs[i.GetDstRegister()].SetType(kPred);
 	  break;
-	default: std::cerr << "Instruction not implemented: \"" << i.GetRawLine() << "\"\n";
+	default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 
   return regs;

@@ -46,6 +46,8 @@ class PtxInstruction {
   InstructionKeyword GetInstructionKeyword() const;
   Type GetInstructionType() const;
   std::vector<std::string> GetModifier() const;
+  bool HasGuard() const;
+  std::string GetGuardRegister() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_

@@ -436,3 +436,11 @@ std::vector<std::string> PtxInstruction::GetModifier() const {
   return v;
 }
 
+bool PtxInstruction::HasGuard() const {
+  return guard_predicate_;
+}
+
+std::string PtxInstruction::GetGuardRegister() const {
+  return guard_register_;
+}
+

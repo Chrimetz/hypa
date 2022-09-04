@@ -30,7 +30,7 @@ class PtxProgram {
 
   void AddInstruction(const PtxInstruction &i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
-  void InitializeNewBlock();
+  void InitializeNewBlock(const std::string &name);
   unsigned int GetInstructionsAllThreads();
   unsigned int GetTotalFPI();
   unsigned int GetCTACount() const;
