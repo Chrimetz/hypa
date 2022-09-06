@@ -7,7 +7,7 @@
 #include <iostream>
 #include <boost/regex.hpp>
 
-void PtxProgram::AddInstruction(const PtxInstruction &i) {
+void PtxProgram::AddInstruction(PtxInstruction &i) {
   ++instructions_;
   if (parts_.empty()) {
     PtxPart p = PtxPart(0, 1, 1, 1);

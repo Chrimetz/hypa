@@ -27,7 +27,7 @@ class PtxPart {
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
-  void AddInstruction(const PtxInstruction &i);
+  void AddInstruction(PtxInstruction &i);
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs) const;
   Graph<std::string> &GetRegisterGraphRef();

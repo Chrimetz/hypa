@@ -16,6 +16,7 @@
 
 class PtxInstruction {
   unsigned int id_;
+  unsigned int block_id_;
   InstructionKeyword keyword_;
   Type instruction_type_;
   bool guard_predicate_ = false;
@@ -48,6 +49,8 @@ class PtxInstruction {
   std::vector<std::string> GetModifier() const;
   bool HasGuard() const;
   std::string GetGuardRegister() const;
+  void SetBlockId(unsigned int block_id);
+  unsigned int GetBlockId() const;
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_

@@ -14,6 +14,7 @@ std::ostream &operator<<(std::ostream &out, const PtxRegister &p) {
 	  out << (boost::any_cast<bool>(p.GetValue()) ? "true" : "false");
 	  break;
 	default:
+      out << " \033[33m{default cast}\033[0m ";
 	  out << boost::any_cast<int>(p.GetValue());
   }
   out << "]>";

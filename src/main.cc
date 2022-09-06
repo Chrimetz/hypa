@@ -173,7 +173,7 @@ void HandleFilename(const std::string &filename) {
 	std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
 	p->Execute();
   }*/
-  pp.parts_[1].Execute();
+  pp.parts_[0].Execute();
 
 #if VERBOSE
   std::cout << "\n";

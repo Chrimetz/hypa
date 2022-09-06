@@ -28,7 +28,7 @@ class PtxProgram {
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
 
-  void AddInstruction(const PtxInstruction &i);
+  void AddInstruction(PtxInstruction &i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
   unsigned int GetInstructionsAllThreads();

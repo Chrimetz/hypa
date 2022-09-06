@@ -15,7 +15,8 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
   ctaid_x = id;
 }
 
-void PtxPart::AddInstruction(const PtxInstruction &i) {
+void PtxPart::AddInstruction(PtxInstruction &i) {
+  i.SetBlockId(currentBlock_);
   if (blocks_.empty()) {
 	std::pair<unsigned int, std::string> p(0, "");
 	blocks_.insert({p, std::list<PtxInstruction>({i})});
@@ -104,27 +105,6 @@ void PtxPart::ExportInstructionGraphs(std::string filename) {
 }
 
 void PtxPart::Execute() {
-  /*std::list<PtxInstruction> executionRegisterList;
-  std::set<std::string> registerList = registerGraph_.GetAncestorsOfImportantRegisters();
-  for (const auto &s : registerGraph_.GetImportantRegisters()) {
-	registerList.insert(s);
-  }
-
-  for (const auto &[key, value] : blocks_) {
-	for (const PtxInstruction &i : value) {
-	  if (registerList.contains(i.GetDstRegister())) {
-		executionRegisterList.push_back(i);
-	  }
-	}
-  }
-
-  std::cout << "  RegisterList: " << executionRegisterList.size() << "\n";
-  for (const auto &i : executionRegisterList) {
-	std::cout << "    " << i << "\n";
-  }*/
-
-  //std::cout << "  InstructionList: " << instructionGraph_.GetAncestorsOfImportantRegisters().size() << "\n";
-
   std::map<std::string, PtxRegister> regs;
   std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportantRegisters();
 
@@ -174,55 +154,131 @@ void PtxPart::Execute() {
 	}
   }
 
+  for (const auto &p : registerGraph_.GetImportant()) {
+    switch (regType_[p]) {
+      case kU8:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint8_t>(0));
+        break;
+      case kU16:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint16_t>(0));
+        break;
+      case kU32:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint32_t>(0));
+        break;
+      case kU64:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint64_t>(0));
+        break;
+      case kS8:
+        regs[p] = PtxRegister(regType_[p], static_cast<int8_t>(0));
+        break;
+      case kS16:
+        regs[p] = PtxRegister(regType_[p], static_cast<int16_t>(0));
+        break;
+      case kS32:
+        regs[p] = PtxRegister(regType_[p], static_cast<int32_t>(0));
+        break;
+      case kS64:
+        regs[p] = PtxRegister(regType_[p], static_cast<int64_t>(0));
+        break;
+      case kB8:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint8_t>(0));
+        break;
+      case kB16:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint16_t>(0));
+        break;
+      case kB32:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint32_t>(0));
+        break;
+      case kB64:
+        regs[p] = PtxRegister(regType_[p], static_cast<uint64_t>(0));
+        break;
+      case kPred:
+        regs[p] = PtxRegister(regType_[p], false);
+        break;
+      default:
+        std::cerr << "No default value for this datatype: " << regType_[p] << "\n";
+    }
+  }
+
   regs["%ctaid.x"] = PtxRegister(kU32, ctaid_x);
   regs["%tid.x"] = PtxRegister(kU32, static_cast<uint32_t>(0));
 
   unsigned int block_pointer = 0;
-  bool pointer_changed = false;
+  bool pointer_changed = true;
+  std::set<PtxInstruction> working_list;
 
-  Iss::Execute(ins, regs);
+  while (pointer_changed && block_pointer < blocks_.size()) {
+    pointer_changed = false;
+    working_list.clear();
 
-  std::cout << "%p1: " << regs["%p1"] << "\n";
+    // load current block into working_list
+    for (const auto &i : ins) {
+      if (i.GetBlockId() == block_pointer) {
+        working_list.insert(i);
+      } else if (i.GetBlockId() > block_pointer) {
+        break;
+      }
+    }
 
-  for (const auto &i : instructionGraph_.GetImportant()) {
-	if (pointer_changed) {
-	  break;
-	}
-	if (i.HasGuard()) {
-	  if (boost::any_cast<bool>(regs[i.GetGuardRegister()].GetValue())) {
-		for (const auto &p : blocks_) {
-		  if (p.first.second == i.GetDstRegister()) {
-			block_pointer = p.first.first;
-			pointer_changed = true;
-			break;
-		  }
-		}
-	  }
-	} else {
-	  for (const auto &p : blocks_) {
-		if (p.first.second == i.GetDstRegister()) {
-		  block_pointer = p.first.first;
-		  pointer_changed = true;
-		  break;
-		}
-	  }
-	}
+    // execute working_list
+    std::cout << "Executing Block " << block_pointer << "\n";
+    Iss::Execute(working_list, regs);
+
+    std::cout << "Important Register\n";
+    for (const auto &r : registerGraph_.GetImportant()) {
+      std::cout << "  " << r << ": " << regs[r] << "\n";
+    }
+
+    bool has_important = false;
+    for (const auto &i : instructionGraph_.GetImportant()) {
+      if (i.GetBlockId() == block_pointer) {
+        has_important = true;
+      }
+    }
+
+    if (!has_important) {
+      ++block_pointer;
+      pointer_changed = true;
+      continue;
+    }
+
+    for (const auto &i : instructionGraph_.GetImportant()) {
+      if (pointer_changed || i.GetBlockId() > block_pointer) {
+        break;
+      } else if (i.GetBlockId() < block_pointer) {
+        continue;
+      }
+      if (i.HasGuard()) {
+        if (boost::any_cast<bool>(regs[i.GetGuardRegister()].GetValue())) {
+          for (const auto &p : blocks_) {
+            if (p.first.second == i.GetDstRegister()) {
+              std::cout << "\033[32mSetting Jump to " << p.first.second << " (Block number: " << p.first.first << ")\033[0m\n";
+              block_pointer = p.first.first;
+              pointer_changed = true;
+              break;
+            }
+          }
+        }
+      } else {
+        for (const auto &p : blocks_) {
+          if (p.first.second == i.GetDstRegister()) {
+            std::cout << "\033[32mSetting Jump to " << p.first.second << " (Block number: " << p.first.first << ")\033[0m\n";
+            block_pointer = p.first.first;
+            pointer_changed = true;
+            break;
+          }
+        }
+      }
+    }
   }
 
-  std::cout << "Block Pointer at " << block_pointer << " with the name ";
+  std::cout << "\n\n";
   for (const auto &p : blocks_) {
-	if (p.first.first == block_pointer) {
-	  std::cout << p.first.second;
-	}
-  }
-  std::cout << "\n";
-
-  /*for (const auto &p : blocks_) {
 	std::cout << "Block " << p.first.first << " aka. " << p.first.second << "\n";
 	  for (const auto &i : p.second) {
-		std::cout << "  " << i.GetRawLine() << "\n";
+		std::cout << "  " << i.GetRawLine() << " Block ID: " << i.GetBlockId() << "\n";
 	  }
-  }*/
+  }
 }
 
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {

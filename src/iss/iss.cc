@@ -277,9 +277,9 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
 			size_t pos_plus = r.find('+');
 			size_t pos_minus = r.find('-');
 			if (pos_plus != std::string::npos) {
-			  std::cout << "Reg: " << r.substr(1, pos_plus-1) << " Offset(+): " << r.substr(pos_plus+1, r.size()-pos_plus-2) << "\n";
+			  std::cout << "Reg: " << r.substr(1, pos_plus-1) << " Offset (+): " << r.substr(pos_plus+1, r.size()-pos_plus-2) << "\n";
 			} else if (pos_minus != std::string::npos) {
-			  std::cout << "Reg: " << r.substr(1, pos_minus-1) << " Offset(-): " << r.substr(pos_minus+1, r.size()-pos_minus-2) << "\n";
+			  std::cout << "Reg: " << r.substr(1, pos_minus-1) << " Offset (-): " << r.substr(pos_minus+1, r.size()-pos_minus-2) << "\n";
 			} else {
 			  std::cout << "Reg: " << r.substr(1,r.size()-2) << "\n";
 			}
@@ -650,7 +650,9 @@ std::map<std::string, PtxRegister> &Iss::UB32Iss(const PtxInstruction &i,
 		pred = src0 < src1;
 	  } else if (i.GetModifier()[0] == "eq") {
 		pred = src0 == src1;
-	  }
+      } else if (i.GetModifier()[0] == "gt") {
+        pred = src0 > src1;
+      }
 	  regs[i.GetDstRegister()].SetValue(pred);
 	  regs[i.GetDstRegister()].SetType(kPred);
 	  break;
@@ -1418,6 +1420,8 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
 		pred = src0 < src1;
 	  } else if (i.GetModifier()[0] == "eq") {
 		pred = src0 == src1;
+      } else if (i.GetModifier()[0] == "gt") {
+        pred = src0 > src1;
 	  }
 	  regs[i.GetDstRegister()].SetValue(pred);
 	  regs[i.GetDstRegister()].SetType(kPred);
