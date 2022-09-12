@@ -60,7 +60,7 @@ const char *StateToString(const RegisterState &rs) {
   file.close();
 }*/
 
-void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic) {
+void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic, bool one_thread) {
   std::cout << std::endl;
 
   /*for (const PtxPart& p : pp.parts_) {
@@ -98,7 +98,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic
     unsigned int count = 0;
     for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
       std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
-      count += p->Execute();
+      count += p->Execute(one_thread);
     }
     std::cout << "Dynamic Instruction Count: " << count << "\n";
   }
@@ -147,7 +147,7 @@ void write_to_tex(const std::string &filename, PtxProgram &pp) {
   system("pdflatex analyse.tex");
 }
 
-void HandleFilename(const std::string &filename, bool dynamic) {
+void HandleFilename(const std::string &filename, bool dynamic, bool one_thread) {
   std::ifstream ptx_file(filename);
 
   PtxProgram pp;
@@ -165,7 +165,7 @@ void HandleFilename(const std::string &filename, bool dynamic) {
 
   ptx_file.close();
 
-  write_to_terminal(filename, pp, dynamic);
+  write_to_terminal(filename, pp, dynamic, one_thread);
 
   std::string graph_path("graphs/");
 
@@ -192,16 +192,19 @@ int main(int argc, char *argv[]) {
     std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
   } else {
     bool dynamic = true;
+    bool one_thread = false;
 
     for (int i=1; i<argc; i++) {
       if (std::strcmp("-s", argv[i]) == 0) {
         dynamic = false;
+      } else if (std::strcmp("-oT", argv[i]) == 0) {
+        one_thread = true;
       }
     }
 
     for (int i = 1; i < argc; i++) {
-      if (std::strcmp("-s", argv[i]) != 0) {
-        HandleFilename(argv[i], dynamic);
+      if (std::strcmp("-s", argv[i]) != 0 && std::strcmp("-oT", argv[i]) != 0) {
+        HandleFilename(argv[i], dynamic, one_thread);
       }
     }
   }
