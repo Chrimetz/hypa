@@ -33,7 +33,7 @@ class PtxPart {
   Graph<std::string> &GetRegisterGraphRef();
   void ExportRegisterGraphs(std::string filename);
   void ExportInstructionGraphs(std::string filename);
-  void Execute();
+  unsigned int Execute();
   size_t GetNumberOfInstructionsToExecute() const;
   void AddInstructionEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);

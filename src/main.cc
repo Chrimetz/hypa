@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <cstring>
 
 #include "ptx_structures/ptx_program.h"
 #include "parser_tools.h"
@@ -59,7 +60,7 @@ const char *StateToString(const RegisterState &rs) {
   file.close();
 }*/
 
-void write_to_terminal(const std::string &filename, PtxProgram &pp) {
+void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic) {
   std::cout << std::endl;
 
   /*for (const PtxPart& p : pp.parts_) {
@@ -92,7 +93,15 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
 
   std::cout << "Number of Instructions to simulate: " << pp.GetNumberOfInstructionsToExecute() << " -> " << (((float) pp.GetNumberOfInstructionsToExecute())/((float) pp.instructions_))*100 << "%" << std::endl;
 
-  //pp.parts_[0].Execute();
+  if (dynamic) {
+    unsigned int i = 0;
+    unsigned int count = 0;
+    for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
+      std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
+      count += p->Execute();
+    }
+    std::cout << "Dynamic Instruction Count: " << count << "\n";
+  }
 
 #ifdef VERBOSE
   /*for (const PtxPart &p: pp.parts_) {
@@ -138,7 +147,7 @@ void write_to_tex(const std::string &filename, PtxProgram &pp) {
   system("pdflatex analyse.tex");
 }
 
-void HandleFilename(const std::string &filename) {
+void HandleFilename(const std::string &filename, bool dynamic) {
   std::ifstream ptx_file(filename);
 
   PtxProgram pp;
@@ -156,7 +165,7 @@ void HandleFilename(const std::string &filename) {
 
   ptx_file.close();
 
-  write_to_terminal(filename, pp);
+  write_to_terminal(filename, pp, dynamic);
 
   std::string graph_path("graphs/");
 
@@ -167,13 +176,7 @@ void HandleFilename(const std::string &filename) {
     graph_path += filename.substr(pos + 1);
   }
 
-  /*pp.ExportGraphs(graph_path);
-  unsigned int i = 0;
-  for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
-	std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
-	p->Execute();
-  }*/
-  pp.parts_[0].Execute();
+  pp.ExportGraphs(graph_path);
 
 #if VERBOSE
   std::cout << "\n";
@@ -188,8 +191,18 @@ int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
   } else {
+    bool dynamic = true;
+
+    for (int i=1; i<argc; i++) {
+      if (std::strcmp("-s", argv[i]) == 0) {
+        dynamic = false;
+      }
+    }
+
     for (int i = 1; i < argc; i++) {
-      HandleFilename(argv[i]);
+      if (std::strcmp("-s", argv[i]) != 0) {
+        HandleFilename(argv[i], dynamic);
+      }
     }
   }
   return 0;

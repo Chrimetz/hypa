@@ -1,0 +1,58 @@
+//
+// Created by torben on 08.09.22.
+//
+
+#include "iss.h"
+
+std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i,
+                                               std::map<std::string, PtxRegister> &regs) {
+  int8_t src0;
+  /*int8_t src1;
+  int8_t dst;*/
+
+  switch (i.GetInstructionKeyword()) {
+    // Data Movement and Conversion Instructions
+    // ...
+    case kCvt: src0 = CastWrapperS8(regs[i.GetSrcRegister()[0]]);
+
+      if (i.GetModifier()[i.GetModifier().size() - 2] == "u8") {
+        regs[i.GetDstRegister()].SetValue(static_cast<uint8_t>(src0));
+        regs[i.GetDstRegister()].SetType(kU8);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "u16") {
+        regs[i.GetDstRegister()].SetValue(static_cast<uint16_t>(src0));
+        regs[i.GetDstRegister()].SetType(kU16);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "u32") {
+        regs[i.GetDstRegister()].SetValue(static_cast<uint32_t>(src0));
+        regs[i.GetDstRegister()].SetType(kU32);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "u64") {
+        regs[i.GetDstRegister()].SetValue(static_cast<uint64_t>(src0));
+        regs[i.GetDstRegister()].SetType(kU64);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "s8") {
+        regs[i.GetDstRegister()].SetValue(static_cast<int8_t>(src0));
+        regs[i.GetDstRegister()].SetType(kS8);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "s16") {
+        regs[i.GetDstRegister()].SetValue(static_cast<int16_t>(src0));
+        regs[i.GetDstRegister()].SetType(kS16);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "s32") {
+        regs[i.GetDstRegister()].SetValue(static_cast<int32_t>(src0));
+        regs[i.GetDstRegister()].SetType(kS32);
+      } else if (i.GetModifier()[i.GetModifier().size() - 2] == "s64") {
+        regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
+        regs[i.GetDstRegister()].SetType(kS64);
+      } else {
+        std::cerr << "Conversion from s8 to " << i.GetModifier()[i.GetModifier().size() - 2] << " not supported yet\n";
+      }
+      /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
+        regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
+      } else if (i.GetModifier()[i.GetModifier().size()-2] == "f32") {
+        regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
+      } else if (i.GetModifier()[i.GetModifier().size()-2] == "f64") {
+        regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
+      }*/
+      break;
+    default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
+  }
+
+  return regs;
+}
+

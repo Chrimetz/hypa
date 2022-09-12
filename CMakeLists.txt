@@ -23,9 +23,9 @@ set(SOURCES
         src/data_structures/instruction_type.h
         src/data_structures/graph.h src/data_structures/instruction_keyword.h
         src/iss/iss.cc src/iss/iss.h
-        src/data_structures/ptx_register.h src/data_structures/ptx_register.cc)
+        src/data_structures/ptx_register.h src/data_structures/ptx_register.cc src/iss/iss_pred.cc src/iss/iss_u8.cc src/iss/iss_ub16.cc src/iss/iss_ub32.cc src/iss/iss_ub64.cc src/iss/iss_s8.cc src/iss/iss_s16.cc src/iss/iss_s32.cc src/iss/iss_s64.cc)
 
-add_executable(ptx_analyser ${SOURCES} src/main.cc)
+add_executable(ptx_analyser ${SOURCES} src/main.cc src/iss/iss_s64.cc)
 
 if(CMAKE_PROJECT_NAME STREQUAL ptx_analyser AND BUILD_TESTS)
     enable_testing()
