@@ -279,13 +279,13 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
           size_t pos_plus = r.find('+');
           size_t pos_minus = r.find('-');
           if (pos_plus != std::string::npos) {
-            std::cout << "Reg: " << r.substr(1, pos_plus - 1) << " Offset (+): "
+            std::cerr << "Reg: " << r.substr(1, pos_plus - 1) << " Offset (+): "
                       << r.substr(pos_plus + 1, r.size() - pos_plus - 2) << "\n";
           } else if (pos_minus != std::string::npos) {
-            std::cout << "Reg: " << r.substr(1, pos_minus - 1) << " Offset (-): "
+            std::cerr << "Reg: " << r.substr(1, pos_minus - 1) << " Offset (-): "
                       << r.substr(pos_minus + 1, r.size() - pos_minus - 2) << "\n";
           } else {
-            std::cout << "Reg: " << r.substr(1, r.size() - 2) << "\n";
+            std::cerr << "Reg: " << r.substr(1, r.size() - 2) << "\n";
           }
         } else {
           regs[r] = PtxRegister(kU64, static_cast<uint64_t>(std::stoi(r)));
@@ -315,9 +315,9 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
         break;
       case kPred: PredIss(i, regs);
         break;
-      case kNoType: std::cout << "Instruction has no type: " << i.GetRawLine() << "\n";
+      case kNoType: std::cerr << "Instruction has no type: " << i.GetRawLine() << "\n";
         break;
-      default: std::cout << "No Iss for type: " << i.GetInstructionType() << "\n";
+      default: std::cerr << "No Iss for type: " << i.GetInstructionType() << "\n";
     }
   }
 

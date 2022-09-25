@@ -2,6 +2,7 @@
 #include <string>
 #include <fstream>
 #include <cstring>
+#include <filesystem>
 
 #include "ptx_structures/ptx_program.h"
 #include "parser_tools.h"
@@ -44,24 +45,8 @@ const char *StateToString(const RegisterState &rs) {
   return "";
 }
 
-/*void write_to_csv(const std::string &filename, PtxProgram &pp) {
-  std::map<std::string, std::vector<std::string>> csv;
-
-  std::vector<std::string> fn {filename};
-  csv["filename"] = fn;
-
-  // output csv
-  std::ofstream file("out.csv");
-
-  for (const auto &[key, value] : csv) {
-    file << key << ",";
-  }
-
-  file.close();
-}*/
-
 void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic, bool one_thread) {
-  std::cout << std::endl;
+  //std::cout << std::endl;
 
   /*for (const PtxPart& p : pp.parts_) {
     std::cout << "New Part" << std::endl;
@@ -97,7 +82,7 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic
     unsigned int i = 0;
     unsigned int count = 0;
     for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
-      std::cout << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
+      std::cerr << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
       count += p->Execute(one_thread);
     }
     std::cout << "Dynamic Instruction Count: " << count << "\n";
@@ -118,6 +103,32 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp, bool dynamic
     }
   }*/
 #endif
+}
+
+//"\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\"\n";
+void write_to_csv(const std::string &filename, PtxProgram &pp, bool dynamic, bool one_thread) {
+  std::string output = "\"" + filename + "\";";
+  output += "\"" + pp.version_ + "\";";
+  output += "\"" + pp.target_ + "\";";
+  output += "\"" + pp.address_size_ + "\";";
+  output += "\"" + std::to_string(pp.instructions_) + "\";";
+  output += "\"" + std::to_string(pp.GetCTACount()) + "\";";
+  output += "\"" + std::to_string(pp.threads_) + "\";";
+  output += "\"" + std::to_string(pp.GetInstructionsAllThreads()) + "\"";
+
+  if (dynamic) {
+	unsigned int i = 0;
+	unsigned int count = 0;
+	for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
+	  std::cerr << "\033[33mStarting " << filename << " Part: " << i << "\033[0m\n";
+	  count += p->Execute(one_thread);
+	}
+	output += ";\"" + std::to_string(count) + "\"";
+  }
+
+  output += "\n";
+
+  std::cout << output;
 }
 
 void write_to_tex(const std::string &filename, PtxProgram &pp) {
@@ -147,7 +158,7 @@ void write_to_tex(const std::string &filename, PtxProgram &pp) {
   system("pdflatex analyse.tex");
 }
 
-void HandleFilename(const std::string &filename, bool dynamic, bool one_thread) {
+void HandleFilename(const std::string &filename, bool dynamic, bool one_thread, bool csv) {
   std::ifstream ptx_file(filename);
 
   PtxProgram pp;
@@ -165,7 +176,11 @@ void HandleFilename(const std::string &filename, bool dynamic, bool one_thread) 
 
   ptx_file.close();
 
-  write_to_terminal(filename, pp, dynamic, one_thread);
+  if (csv) {
+	write_to_csv(filename, pp, dynamic, one_thread);
+  } else {
+	write_to_terminal(filename, pp, dynamic, one_thread);
+  }
 
   std::string graph_path("graphs/");
 
@@ -193,18 +208,38 @@ int main(int argc, char *argv[]) {
   } else {
     bool dynamic = true;
     bool one_thread = false;
+	bool csv = false;
 
     for (int i=1; i<argc; i++) {
       if (std::strcmp("-s", argv[i]) == 0) {
         dynamic = false;
       } else if (std::strcmp("-oT", argv[i]) == 0) {
         one_thread = true;
-      }
+	  } else if (std::strcmp("-csv", argv[i]) == 0) {
+		csv = true;
+	  }
     }
 
+	// CSV Header
+	if (csv) {
+	  if (dynamic) {
+		std::cout << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\"\n";
+	  } else {
+		std::cout << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n";
+	  }
+	}
+
     for (int i = 1; i < argc; i++) {
-      if (std::strcmp("-s", argv[i]) != 0 && std::strcmp("-oT", argv[i]) != 0) {
-        HandleFilename(argv[i], dynamic, one_thread);
+      if (std::strcmp("-s", argv[i]) != 0 && std::strcmp("-oT", argv[i]) != 0 && std::strcmp("-csv", argv[i]) != 0) {
+		if (std::filesystem::is_directory(argv[i])) {
+		  for (const auto &file : std::filesystem::recursive_directory_iterator(argv[i])) {
+			if (file.path().extension() == ".ptx") {
+			  HandleFilename(file.path(), dynamic, one_thread, csv);
+			}
+		  }
+		} else {
+		  HandleFilename(argv[i], dynamic, one_thread, csv);
+		}
       }
     }
   }
