@@ -4,6 +4,38 @@
 
 #include "iss.h"
 
+void logger(std::string s, std::string lev) {
+  time_t now = time(0);
+  tm *ltm = localtime(&now);
+  std::ofstream out("log.txt", std::ios_base::app);
+
+  out << ltm->tm_hour;
+  out << ":";
+  out << ltm->tm_min;
+  out << ":";
+  out << ltm->tm_sec;
+  out << " ";
+  out << lev;
+  out << " | ";
+  out << s;
+
+  out.close();
+}
+
+void register_dump(const std::map<std::string, PtxRegister> &regs) {
+  std::ofstream out("log.txt", std::ios_base::app);
+
+  for (const auto &r : regs) {
+	out << "    ";
+	out << r.first;
+	out << ": ";
+	out << r.second;
+	out << "\n";
+  }
+
+  out.close();
+}
+
 int8_t Iss::CastWrapperS8(const PtxRegister &reg) {
   switch (reg.GetType()) {
     case kS8: return boost::any_cast<int8_t>(reg.GetValue());
@@ -272,6 +304,9 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
 #if DEBUG
     std::cout << "\tStarting to Execute: " << i.GetRawLine() << "\n";
 #endif
+
+	logger("Iss::Execute | Starting to Execute: \"" + i.GetRawLine() + "\" ID: " + std::to_string(i.GetId()) + "\n", "TRACE");
+	register_dump(regs);
 
     for (const auto &r : i.GetSrcRegister()) {
       if (r[0] != '%') {

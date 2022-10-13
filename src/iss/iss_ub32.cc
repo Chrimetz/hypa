@@ -311,6 +311,13 @@ std::map<std::string, PtxRegister> &Iss::UB32Iss(const PtxInstruction &i,
       regs[i.GetDstRegister()].SetValue(dst);
       regs[i.GetDstRegister()].SetType(kU32);
       break;
+	case kNot:
+	  src0 = CastWrapperUB32(regs[i.GetSrcRegister()[0]]);
+
+	  dst = !src0;
+	  regs[i.GetDstRegister()].SetValue(dst);
+	  regs[i.GetDstRegister()].SetType(kU32);
+	  break;
     default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
   }
 

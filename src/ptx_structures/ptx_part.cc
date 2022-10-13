@@ -33,7 +33,7 @@ void PtxPart::AddInstruction(PtxInstruction &i) {
 #endif
   for (; sregx_it != end; ++sregx_it) {
 #if VERBOSE
-    std::cout << ":" << *i << ":";
+    std::cout << ":" << *sregx_it << ":";
 #endif
     std::map<std::string, unsigned int>::iterator mit;
     std::string name(*sregx_it);
@@ -44,7 +44,7 @@ void PtxPart::AddInstruction(PtxInstruction &i) {
     }
   }
 #if VERBOSE
-  std::cout << " - Line: " << instruction.GetRawLine() << std::endl;
+  std::cout << " - Line: " << i.GetRawLine() << std::endl;
 #endif
 }
 

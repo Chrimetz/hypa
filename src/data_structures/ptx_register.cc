@@ -7,8 +7,29 @@
 std::ostream &operator<<(std::ostream &out, const PtxRegister &p) {
   out << "<PTX Register[type: " << p.GetType() << ",value: ";
   switch (p.GetType()) {
+	case kS8:
+	  out << boost::any_cast<int8_t>(p.GetValue());
+	  break;
+	case kS16:
+	  out << boost::any_cast<int16_t>(p.GetValue());
+	  break;
+	case kS32:
+	  out << boost::any_cast<int32_t>(p.GetValue());
+	  break;
+	case kS64:
+	  out << boost::any_cast<int64_t>(p.GetValue());
+	  break;
+	case kU8: case kB8:
+	  out << boost::any_cast<uint8_t>(p.GetValue());
+	  break;
+	case kU16: case kB16:
+	  out << boost::any_cast<uint16_t>(p.GetValue());
+	  break;
   	case kU32: case kB32:
 	  out << boost::any_cast<uint32_t>(p.GetValue());
+	  break;
+	case kU64: case kB64:
+	  out << boost::any_cast<uint64_t>(p.GetValue());
 	  break;
 	case kPred:
 	  out << (boost::any_cast<bool>(p.GetValue()) ? "true" : "false");
