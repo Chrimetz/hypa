@@ -25,7 +25,7 @@ class Graph {
   void AddImportant(const T &s);
   void ExportDotFile(const std::string &filename) const;
   void PrintRawGraph() const;
-  std::set<T> GetAncestorsOfImportantRegisters() const;
+  std::set<T> GetAncestorsOfImportant() const;
   std::set<T> GetImportant() const;
 };
 
@@ -56,7 +56,7 @@ void Graph<T>::ExportDotFile(const std::string &filename) const {
   }
 
   std::stringstream str1;
-  std::set<T> to_be_colored(GetAncestorsOfImportantRegisters());
+  std::set<T> to_be_colored(GetAncestorsOfImportant());
 
   str1 << "digraph {\n";
 
@@ -177,7 +177,7 @@ void Graph<T>::PrintRawGraph() const {
 }
 
 template<typename T>
-std::set<T> Graph<T>::GetAncestorsOfImportantRegisters() const {
+std::set<T> Graph<T>::GetAncestorsOfImportant() const {
   std::set<T> to_be_colored(importantList_);
   size_t old_size = 0;
 

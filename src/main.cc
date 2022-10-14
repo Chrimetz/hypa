@@ -117,6 +117,9 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, bool dynamic, boo
   output += "\"" + std::to_string(pp.GetInstructionsAllThreads()) + "\"";
 
   if (dynamic) {
+#if VERBOSE
+	auto start = std::chrono::high_resolution_clock::now();
+#endif
 	unsigned int i = 0;
 	unsigned int count = 0;
 	for (auto p=pp.parts_.begin(); p!=pp.parts_.end(); ++p, ++i) {
@@ -124,6 +127,11 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, bool dynamic, boo
 	  count += p->Execute(one_thread);
 	}
 	output += ";\"" + std::to_string(count) + "\"";
+#if VERBOSE
+	auto end = std::chrono::high_resolution_clock::now();
+	auto duration = duration_cast<std::chrono::microseconds>(end-start);
+	output += ";\"" + std::to_string(duration.count()) + "\"";
+#endif
   }
 
   output += "\n";
@@ -192,14 +200,6 @@ void HandleFilename(const std::string &filename, bool dynamic, bool one_thread, 
   }
 
   pp.ExportGraphs(graph_path);
-
-#if VERBOSE
-  std::cout << "\n";
-  for (size_t i = 0; i<pp.parts_.size(); i++) {
-	std::cout << "Part " << i << ": Executionlist\n";
-	pp.parts_[i].Execute();
-  }
-#endif
 }
 
 int main(int argc, char *argv[]) {
@@ -223,7 +223,11 @@ int main(int argc, char *argv[]) {
 	// CSV Header
 	if (csv) {
 	  if (dynamic) {
+#if VERBOSE
+		std::cout << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"Duration (msec)\"\n";
+#else
 		std::cout << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\"\n";
+#endif
 	  } else {
 		std::cout << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n";
 	  }

@@ -4,7 +4,7 @@ project(ptx_analyser)
 set(CMAKE_CXX_STANDARD 20)
 
 if(DEBUG)
-    add_compile_options(-g -Wall -Werror -Wextra)
+    add_compile_options(-g -Wall -Wextra)
 endif()
 
 if (VERBOSE)
@@ -13,6 +13,10 @@ endif()
 
 if (BOOST)
     add_compile_definitions(BOOST=1)
+endif()
+
+if (LOG)
+    add_compile_definitions(LOG=1)
 endif()
 
 set(SOURCES

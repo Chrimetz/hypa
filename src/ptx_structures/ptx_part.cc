@@ -125,9 +125,9 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
   std::cout << "Starting Thread: " << tid << "\n";
 #endif
   std::map<std::string, PtxRegister> regs;
-  std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportantRegisters();
+  std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportant();
 
-  for (const auto &p : registerGraph_.GetAncestorsOfImportantRegisters()) {
+  for (const auto &p : registerGraph_.GetAncestorsOfImportant()) {
     switch (regType_[p]) {
       case kU8: regs[p] = PtxRegister(regType_[p], static_cast<uint8_t>(0));
         break;
@@ -302,8 +302,10 @@ void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
         //TODO: Undependent instructions (e.g. bra.uni) are not included in the graph
         if (s == instrIt->GetDstRegister()) {
           instructionGraph_.AddEdge(*instrIt, i);
-          breakLoop = true;
-          break;
+          if (i != *instrIt) {
+            breakLoop = true;
+            break;
+          }
         }
       }
       if (breakLoop) {
@@ -318,6 +320,6 @@ void PtxPart::AddImportantInstruction(const PtxInstruction &i) {
 }
 
 size_t PtxPart::GetNumberOfInstructionsToExecute() const {
-  return instructionGraph_.GetAncestorsOfImportantRegisters().size();
+  return instructionGraph_.GetAncestorsOfImportant().size();
 }
 

@@ -4,6 +4,7 @@
 
 #include "iss.h"
 
+#if LOG
 void logger(std::string s, std::string lev) {
   time_t now = time(0);
   tm *ltm = localtime(&now);
@@ -35,6 +36,7 @@ void register_dump(const std::map<std::string, PtxRegister> &regs) {
 
   out.close();
 }
+#endif
 
 int8_t Iss::CastWrapperS8(const PtxRegister &reg) {
   switch (reg.GetType()) {
@@ -305,8 +307,10 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
     std::cout << "\tStarting to Execute: " << i.GetRawLine() << "\n";
 #endif
 
+#if LOG
 	logger("Iss::Execute | Starting to Execute: \"" + i.GetRawLine() + "\" ID: " + std::to_string(i.GetId()) + "\n", "TRACE");
 	register_dump(regs);
+#endif
 
     for (const auto &r : i.GetSrcRegister()) {
       if (r[0] != '%') {
