@@ -64,17 +64,9 @@ void PtxProgram::AddRegister(const std::string &name, Type type, RegisterState s
     boost::smatch mname;
     boost::smatch m;
     if (boost::regex_search(name, mname, boost::regex("[a-z_0-9A-Z]+"))) {
-#if VERBOSE
-      std::cout << "Type: " << type << std::endl;
-      std::cout << "State: " << state << std::endl;
-      std::cout << "Name: " << mname[0] << std::endl;
-#endif
     }
     if (boost::regex_search(name, m, boost::regex("<[0-9]+"))) {
       int range = std::stoi(m[0].str().substr(1, m[0].str().length()));
-#if VERBOSE
-      std::cout << "Range: " << range << std::endl;
-#endif
       for (int i = 0; i < range; i++) {
         regState_[mname[0] + std::to_string(i)] = state;
         regType_[mname[0] + std::to_string(i)] = type;

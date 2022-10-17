@@ -4,6 +4,8 @@
 
 #include "iss.h"
 
+#include "../logger.h"
+
 std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i,
                                                std::map<std::string, PtxRegister> &regs) {
   int8_t src0;
@@ -40,7 +42,7 @@ std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        std::cerr << "Conversion from s8 to " << i.GetModifier()[i.GetModifier().size() - 2] << " not supported yet\n";
+        Logger::Log("Iss::S8Iss | Conversion from s8 to " + i.GetModifier()[i.GetModifier().size() - 2] + " not supported yet\n", "ERROR");
       }
       /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
@@ -50,7 +52,7 @@ std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
       }*/
       break;
-    default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
+    default: Logger::Log("Iss::S8Iss | Instruction not implemented: \"" + i.GetRawLine() + "\"\n", "ERROR");
   }
 
   return regs;

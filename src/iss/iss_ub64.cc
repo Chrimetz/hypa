@@ -4,6 +4,8 @@
 
 #include "iss.h"
 
+#include "../logger.h"
+
 std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
                                                  std::map<std::string, PtxRegister> &regs) {
   uint64_t src0;
@@ -41,7 +43,7 @@ std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<uint64_t>(double_size_dst & 18446744073709551615ULL));
         regs[i.GetDstRegister()].SetType(kU64);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::UB64Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kMad: src0 = CastWrapperUB64(regs[i.GetSrcRegister()[0]]);
@@ -56,7 +58,7 @@ std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<uint64_t>(double_size_dst & 18446744073709551615ULL) + src2);
         regs[i.GetDstRegister()].SetType(kU64);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::UB64Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kSad: src0 = CastWrapperUB64(regs[i.GetSrcRegister()[0]]);
@@ -138,7 +140,7 @@ std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        std::cerr << "Conversion from u64 to " << i.GetModifier()[i.GetModifier().size() - 2] << " not supported yet\n";
+        Logger::Log("Iss::UB64Iss | Conversion from u64 to " + i.GetModifier()[i.GetModifier().size() - 2] + " not supported yet\n", "ERROR");
       }
       /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
@@ -234,7 +236,7 @@ std::map<std::string, PtxRegister> &Iss::UB64Iss(const PtxInstruction &i,
       regs[i.GetDstRegister()].SetValue(pred);
       regs[i.GetDstRegister()].SetType(kPred);
       break;
-    default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
+    default: Logger::Log("Iss::UB64Iss | Instruction not implemented: \"" + i.GetRawLine() + "\"\n", "ERROR");
   }
 
   return regs;

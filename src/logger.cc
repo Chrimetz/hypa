@@ -1,0 +1,64 @@
+//
+// Created by torben on 14.10.22.
+//
+
+#include "logger.h"
+
+#include <filesystem>
+
+void Logger::OpenFile() {
+  time_t now = time(0);
+  tm *ltm = localtime(&now);
+
+  std::string filename = "HyPA_";
+  filename += std::to_string(ltm->tm_hour);
+  filename += "-";
+  filename += std::to_string(ltm->tm_min);
+  filename += "-";
+  filename += std::to_string(ltm->tm_sec);
+
+  if (!std::filesystem::exists(filename + "_log.txt")) {
+	std::filesystem::remove(filename + "_log.txt");
+  }
+
+  if (!std::filesystem::exists(filename + "_err.txt")) {
+    std::filesystem::remove(filename + "_err.txt");
+  }
+
+  log_file_.open(filename + "_log.txt");
+  error_file_.open(filename + "_err.txt");
+}
+
+void Logger::CloseFile() {
+  log_file_.close();
+  error_file_.close();
+}
+
+void Logger::Log(std::string msg, std::string level) {
+  time_t now = time(0);
+  tm *ltm = localtime(&now);
+
+  if (level == "ERROR") {
+    error_file_ << ltm->tm_hour;
+    error_file_ << ":";
+    error_file_ << ltm->tm_min;
+    error_file_ << ":";
+    error_file_ << ltm->tm_sec;
+    error_file_ << " ";
+    error_file_ << level;
+    error_file_ << " | ";
+    error_file_ << msg;
+  } else {
+    log_file_ << ltm->tm_hour;
+    log_file_ << ":";
+    log_file_ << ltm->tm_min;
+    log_file_ << ":";
+    log_file_ << ltm->tm_sec;
+    log_file_ << " ";
+    log_file_ << level;
+    log_file_ << " | ";
+    log_file_ << msg;
+  }
+
+}
+

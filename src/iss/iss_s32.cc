@@ -4,6 +4,8 @@
 
 #include "iss.h"
 
+#include "../logger.h"
+
 std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
                                                 std::map<std::string, PtxRegister> &regs) {
   int32_t src0;
@@ -48,7 +50,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(double_size_dst);
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::S32Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kMad: src0 = CastWrapperS32(regs[i.GetSrcRegister()[0]]);
@@ -67,7 +69,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(double_size_dst + src2);
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::S32Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kMul24: src0 = CastWrapperS32(regs[i.GetSrcRegister()[0]]);
@@ -81,7 +83,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int32_t>(double_size_dst & 2147483647));
         regs[i.GetDstRegister()].SetType(kS32);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::S32Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kMad24: src0 = CastWrapperS32(regs[i.GetSrcRegister()[0]]);
@@ -97,7 +99,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int32_t>(double_size_dst & 2147483647) + src2);
         regs[i.GetDstRegister()].SetType(kS32);
       } else {
-        std::cerr << "Instruction has no valid modifier \"" << i.GetRawLine() << "\"\n";
+        Logger::Log("Iss::S32Iss | Instruction has no valid modifier \"" + i.GetRawLine() + "\"\n", "ERROR");
       }
       break;
     case kSad: src0 = CastWrapperS32(regs[i.GetSrcRegister()[0]]);
@@ -214,7 +216,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        std::cerr << "Conversion from s32 to " << i.GetModifier()[i.GetModifier().size() - 2] << " not supported yet\n";
+        Logger::Log("Iss::S32Iss | Conversion from s32 to " + i.GetModifier()[i.GetModifier().size() - 2] + " not supported yet\n", "ERROR");
       }
       /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
@@ -238,7 +240,7 @@ std::map<std::string, PtxRegister> &Iss::S32Iss(const PtxInstruction &i,
       regs[i.GetDstRegister()].SetValue(dst);
       regs[i.GetDstRegister()].SetType(kS32);
       break;
-    default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
+    default: Logger::Log("Iss::S32Iss | Instruction not implemented: \"" + i.GetRawLine() + "\"\n", "ERROR");
   }
 
   return regs;

@@ -9,13 +9,7 @@
 #include "../data_structures/graph.h"
 
 #include <utility>
-
-#if BOOST
 #include <boost/regex.hpp>
-#else
-#include <regex>
-#endif
-
 #include <iostream>
 
 std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
@@ -295,13 +289,8 @@ std::string PtxInstruction::ExtractReg(const std::string &r) {
 PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g) {
   id_ = id;
   // type
-#if BOOST
   boost::smatch type;
   if (boost::regex_search(line, type, boost::regex(".[a-z][0-9][0-9] "))) {
-#else
-    std::smatch type;
-    if (std::regex_search(line, type, std::regex(".[a-z][0-9][0-9] "))) {
-#endif
     if (type[0].str().substr(1, 3) == "f32") {
       bit_width_ = 32;
       if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
@@ -372,6 +361,7 @@ std::vector<std::string> PtxInstruction::GetSrcRegister() const {
   }*/
 
   for (size_t i = 2; i < args_.size(); i++) {
+	// TODO: Soll das so?
     if (1 || args_[i].front() == '[' || args_[i].front() == '%') {
       v.push_back(args_[i]);
     }
@@ -400,10 +390,8 @@ bool PtxInstruction::operator==(const PtxInstruction &i) const {
 
 std::ostream &operator<<(std::ostream &out, const PtxInstruction &i) {
   out << i.GetRawLine();
-#if VERBOSE
   out << " - ID: ";
   out << i.id_;
-#endif
   return out;
 }
 
@@ -426,7 +414,7 @@ std::vector<std::string> PtxInstruction::GetModifier() const {
   boost::sregex_token_iterator i(mut_line.begin(), mut_line.end(), boost::regex("[^.]+"), 0);
   boost::sregex_token_iterator end;
 
-  // skip instruciton name
+  // skip instruction name
   ++i;
 
   for (; i != end; ++i) {

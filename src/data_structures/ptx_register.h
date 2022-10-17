@@ -24,6 +24,7 @@ class PtxRegister {
   Type GetType() const;
   void SetValue(boost::any value);
   boost::any GetValue() const;
+  std::string ToString() const;
 };
 
 #endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_PTX_REGISTER_H_

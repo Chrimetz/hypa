@@ -4,6 +4,8 @@
 
 #include "iss.h"
 
+#include "../logger.h"
+
 std::map<std::string, PtxRegister> &Iss::PredIss(const PtxInstruction &i,
                                                  std::map<std::string, PtxRegister> &regs) {
   bool src0;
@@ -27,7 +29,7 @@ std::map<std::string, PtxRegister> &Iss::PredIss(const PtxInstruction &i,
       regs[i.GetDstRegister()].SetValue(dst);
       regs[i.GetDstRegister()].SetType(kPred);
       break;
-    default: std::cerr << "\033[31mInstruction not implemented: \"" << i.GetRawLine() << "\"\033[0m\n";
+    default: Logger::Log("Iss::PredIss | Instruction not implemented: \"" + i.GetRawLine() + "\"\n", "ERROR");
   }
 
   return regs;
