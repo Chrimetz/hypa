@@ -2,6 +2,7 @@
 // Created by torben on 08.09.22.
 //
 
+#include <bitset>
 #include "iss.h"
 #include "../logger.h"
 
@@ -11,6 +12,8 @@ std::map<std::string, PtxRegister> &Iss::UB32Iss(const PtxInstruction &i,
   uint32_t src1;
   uint32_t src2;
   uint32_t dst;
+  std::bitset<32> bs0;
+  std::bitset<32> bs1;
 
   uint64_t double_size_dst;
   bool pred;
@@ -268,6 +271,21 @@ std::map<std::string, PtxRegister> &Iss::UB32Iss(const PtxInstruction &i,
 
         regs[i.GetDstRegister()].SetValue(dst);
         break;*/
+    case kBfe:
+      //TODO:
+      src0 = CastWrapperUB32(regs[i.GetSrcRegister()[0]]);
+      src1 = CastWrapperUB32(regs[i.GetSrcRegister()[1]]);
+      src2 = CastWrapperUB32(regs[i.GetSrcRegister()[2]]);
+
+      dst = 0;
+      bs0 = 0;
+      bs1 = src0;
+      for (unsigned int i=0; i <= 31; i++) {
+        bs0[i] = (i<(src2 & 0xff) && (src1&0xff)+i<=31) ? bs1[(src1&0xff)+1] : 0;
+      }
+      dst = bs0.to_ulong();
+      regs[i.GetDstRegister()].SetValue(dst);
+      break;
       // Logic and Shift Instructions
     case kAnd: src0 = CastWrapperUB32(regs[i.GetSrcRegister()[0]]);
       src1 = CastWrapperUB32(regs[i.GetSrcRegister()[1]]);

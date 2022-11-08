@@ -197,9 +197,9 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
 
 	  if (i.GetInstructionName() == "bra") {
 		ptx.AddImportantInstruction(i);
-	  } /*else if (i.GetInstructionName() == "ret") {
-		std::cout << "Return Detected: " << i.GetRawLine() << "\n";
-	  }*/
+	  } else if (i.GetInstructionName() == "ret") {
+        ptx.AddImportantInstruction(i);
+	  }
     } else {
       // std::cout << "Instruction not found: " << line << std::endl;
     }

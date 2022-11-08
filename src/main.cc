@@ -2,6 +2,9 @@
 #include <string>
 #include <cstring>
 #include <filesystem>
+#include <thread>
+#include <mutex>
+#include <queue>
 
 #include "ptx_structures/ptx_program.h"
 #include "parser_tools.h"
@@ -33,14 +36,17 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
 
   if (!Options::static_mode) {
     unsigned int i = 0;
-    unsigned int count = 0;
+    InstructionCounts result;
     for (auto p = pp.parts_.begin(); p != pp.parts_.end(); ++p, ++i) {
       if (Options::verbose) {
         Logger::Log("main.cc:write_to_terminal | Starting " + filename + " Part: " + std::to_string(i) + "\n", "DEBUG");
       }
-      count += p->Execute();
+      InstructionCounts c = p->Execute();
+      result.total_ic += c.total_ic;
+      result.fp_ic += c.fp_ic;
     }
-    std::cout << "Dynamic Instruction Count: " << count << "\n";
+    std::cout << "Dynamic Instruction Count: " << result.total_ic << "\n";
+    std::cout << "FP Instructions (Dynamic): " << result.fp_ic << "\n";
   }
 }
 
@@ -57,29 +63,44 @@ void write_to_csv(const std::string &filename, PtxProgram &pp) {
   if (!Options::static_mode) {
     auto start = std::chrono::high_resolution_clock::now();
     unsigned int i = 0;
-    unsigned int count = 0;
+    InstructionCounts result;
     for (auto p = pp.parts_.begin(); p != pp.parts_.end(); ++p, ++i) {
       if (Options::verbose) {
         Logger::Log("main.cc:write_to_csv | Starting " + filename + " Part: " + std::to_string(i) + "\n", "DEBUG");
       }
-      count += p->Execute();
+      InstructionCounts c = p->Execute();
+      result.total_ic += c.total_ic;
+      result.fp_ic += c.fp_ic;
+      result.exec_ic += c.exec_ic;
+      result.divergent_branches += c.divergent_branches;
+      for (const auto &i : c.db_list) {
+        result.db_list.push_back(i);
+      }
     }
-    //count += pp.parts_[98].Execute();
-    output += ";\"" + std::to_string(count) + "\"";
+    output += ";\"" + std::to_string(result.total_ic) + "\"";
+    output += ";\"" + std::to_string(result.fp_ic) + "\"";
+    output += ";\"" + std::to_string(result.exec_ic) + "\"";
+    output +=
+        ";\"" + std::to_string((static_cast<float>(result.exec_ic) / static_cast<float>(result.total_ic)) * 100) + "\"";
+    output += ";\"" + std::to_string(result.divergent_branches) + "\"";
+    output += ";\"";
+    for (const auto &i : result.db_list) {
+      output += std::to_string(i);
+      output += ",";
+    }
+    output += "\"";
 
-    if (Options::verbose) {
-      auto end = std::chrono::high_resolution_clock::now();
-      auto duration = duration_cast<std::chrono::microseconds>(end - start);
-      output += ";\"" + std::to_string(duration.count()) + "\"";
-    }
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = duration_cast<std::chrono::milliseconds>(end - start);
+    output += ";\"" + std::to_string(duration.count()) + "\"";
   }
 
   output += "\n";
 
-  std::cout << output;
+  Logger::Print(output);
 }
 
-void HandleFilename(const std::string &filename) {
+void handle_filename(const std::string &filename) {
   std::ifstream ptx_file(filename);
 
   PtxProgram pp;
@@ -117,16 +138,26 @@ void HandleFilename(const std::string &filename) {
   }
 }
 
+void thread_runner(std::queue<std::string> &files, std::mutex &mtx) {
+  while (true) {
+    mtx.lock();
+    if (files.empty()) {
+      mtx.unlock();
+      break;
+    } else {
+      std::string filename = files.front();
+      files.pop();
+      mtx.unlock();
+
+      handle_filename(filename);
+    }
+  }
+}
+
 int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cout << "Usage: " << argv[0] << " [files]..." << std::endl;
   } else {
-    Options::static_mode = false;
-    Options::one_thread = false;
-    Options::csv = false;
-    Options::verbose = false;
-    Options::graphs = false;
-
     std::map<std::string, bool *> cli_ops;
     cli_ops["-s"] = &Options::static_mode;
     cli_ops["-ot"] = &Options::one_thread;
@@ -140,43 +171,47 @@ int main(int argc, char *argv[]) {
       }
     }
 
-    if (Options::verbose) {
-      Logger::OpenFile();
-    }
+    Logger::OpenFile();
 
     // CSV Header
     if (Options::csv) {
       if (!Options::static_mode) {
-        if (Options::verbose) {
-          std::cout
-              << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"Duration (msec)\"\n";
-        } else {
-          std::cout
-              << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\"\n";
-        }
+        Logger::Print(
+            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"FP Instructions\";\"Executed Instructions\";\"(Executed instructions/Dynamic Instruction Count)*100\";\"Divergent Branches\";\"Divergent Branches for each Part\";\"Duration (msec)\"\n");
       } else {
-        std::cout
-            << "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n";
+        Logger::Print(
+            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n");
       }
     }
 
+    std::queue<std::string> files;
     for (int i = 1; i < argc; i++) {
       if (cli_ops.find(argv[i]) == cli_ops.end()) {
         if (std::filesystem::is_directory(argv[i])) {
           for (const auto &file : std::filesystem::recursive_directory_iterator(argv[i])) {
             if (file.path().extension() == ".ptx" && !std::filesystem::is_directory(file)) {
-              HandleFilename(file.path());
+              files.push(file.path());
             }
           }
         } else {
-          HandleFilename(argv[i]);
+          files.push(argv[i]);
         }
       }
     }
 
-    if (Options::verbose) {
-      Logger::CloseFile();
+    auto nproc = std::thread::hardware_concurrency();
+    std::thread threads[nproc];
+    std::mutex mtx;
+
+    for (unsigned int i = 0; i < nproc; i++) {
+      threads[i] = std::move(std::thread(thread_runner, std::ref(files), std::ref(mtx)));
     }
+
+    for (auto &t : threads) {
+      t.join();
+    }
+
+    Logger::CloseFile();
   }
   return 0;
 }

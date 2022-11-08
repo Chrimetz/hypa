@@ -12,13 +12,14 @@
 #include "../data_structures/type.h"
 #include "../data_structures/register_state.h"
 #include "../data_structures/graph.h"
+#include "../data_structures/instruction_counts.h"
 
 class PtxPart {
   uint32_t ctaid_x;
   unsigned int currentBlock_ = 0;
   Graph<std::string> registerGraph_;
   Graph<PtxInstruction> instructionGraph_;
-  unsigned int ExecuteOneThread(unsigned int tid);
+  std::pair<InstructionCounts, std::list<unsigned int>> ExecuteOneThread(unsigned int tid);
  public:
   unsigned int threads_;
   std::map<std::pair<unsigned int, std::string>, std::list<PtxInstruction>> blocks_;
@@ -34,7 +35,7 @@ class PtxPart {
   Graph<std::string> &GetRegisterGraphRef();
   void ExportRegisterGraphs(std::string filename);
   void ExportInstructionGraphs(std::string filename);
-  unsigned int Execute();
+  InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
   void AddInstructionEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);

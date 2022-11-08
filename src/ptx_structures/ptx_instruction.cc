@@ -7,6 +7,7 @@
 #include "../data_structures/instruction_type.h"
 #include "../parser_tools.h"
 #include "../data_structures/graph.h"
+#include "../data_structures/options.h"
 
 #include <utility>
 #include <boost/regex.hpp>
@@ -296,14 +297,14 @@ PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string na
       if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
           || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
           || name == "rsqrt" || name == "sin" || name == "cos" || name == "lg2" || name == "ex2" || name == "tanh") {
-        type_ = kFloatingPoint;
+        instruction_category_ = kFloatingPoint;
       }
     } else if (type[0].str().substr(1, 3) == "f64") {
       bit_width_ = 64;
       if (name == "add" || name == "sub" || name == "mul" || name == "mad" || name == "fma" || name == "div"
           || name == "rcp" || name == "sqrt" || name == "abs" || name == "neg" || name == "min" || name == "max"
           || name == "rsqrt") {
-        type_ = kFloatingPoint;
+        instruction_category_ = kFloatingPoint;
       }
     }
   } else {
@@ -390,8 +391,10 @@ bool PtxInstruction::operator==(const PtxInstruction &i) const {
 
 std::ostream &operator<<(std::ostream &out, const PtxInstruction &i) {
   out << i.GetRawLine();
-  out << " - ID: ";
-  out << i.id_;
+  if (Options::verbose) {
+    out << " - ID: ";
+    out << i.id_;
+  }
   return out;
 }
 
@@ -440,3 +443,6 @@ unsigned int PtxInstruction::GetBlockId() const {
   return block_id_;
 }
 
+InstructionType PtxInstruction::GetInstructionCategory() const {
+  return instruction_category_;
+}

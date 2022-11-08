@@ -90,22 +90,31 @@ void PtxPart::ExportInstructionGraphs(std::string filename) {
   instructionGraph_.ExportDotFile(filename);
 }
 
-unsigned int PtxPart::Execute() {
-  unsigned int sum_of_instructions = 0;
+InstructionCounts PtxPart::Execute() {
+  InstructionCounts result;
   if (Options::one_thread) {
-    sum_of_instructions += (ExecuteOneThread(0) * threads_);
+    auto [c, et] = ExecuteOneThread(0);
+    result.total_ic += (c.total_ic * threads_);
+    result.fp_ic += (c.fp_ic * threads_);
+    result.exec_ic += c.exec_ic;
   } else {
+    //result.db_list = std::list<unsigned int>();
+    std::set<std::list<unsigned int>> branch_orders;
     for (unsigned int tid = 0; tid < threads_; tid++) {
-      sum_of_instructions += ExecuteOneThread(tid);
+      auto [c, et] = ExecuteOneThread(tid);
+      branch_orders.insert(et);
+      result.total_ic += c.total_ic;
+      result.fp_ic += c.fp_ic;
+      result.exec_ic += c.exec_ic;
     }
+    result.db_list.push_back(branch_orders.size());
+    result.divergent_branches = branch_orders.size();
   }
 
-  return sum_of_instructions;
+  return result;
 }
 
-unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
-  unsigned int sum_of_instructions = 0;
-
+std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(unsigned int tid) {
   if (Options::verbose) {
 	Logger::Log("Starting Thread: " + std::to_string(tid) + "\n", "DEBUG");
   }
@@ -116,7 +125,6 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
   auto importantRegs = registerGraph_.GetImportant();
   auto requiredRegs = registerGraph_.GetAncestorsOfImportant();
   requiredRegs.insert(importantRegs.begin(), importantRegs.end());
-
 
   for (const auto &p : requiredRegs) {
     switch (regType_[p]) {
@@ -157,6 +165,7 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
   bool pointer_changed = true;
   std::set<PtxInstruction> working_list;
   std::list<unsigned int> execution_tracker;
+  InstructionCounts result;
 
   while (pointer_changed && block_pointer < blocks_.size()) {
     pointer_changed = false;
@@ -174,6 +183,7 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
     // execute working_list
     Iss::Execute(working_list, regs);
     execution_tracker.push_back(block_pointer);
+    result.exec_ic += working_list.size();
 
     bool has_important = false;
     for (const auto &i : instructionGraph_.GetImportant()) {
@@ -197,10 +207,14 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
       } else if (i.GetBlockId() < block_pointer) {
         continue;
       }
-      if (i.HasGuard()) {
+      if (i.GetInstructionKeyword() == kRet) {
+        // terminate the while loop
+        block_pointer = blocks_.size();
+        break;
+      } else if (i.HasGuard()) {
         if (boost::any_cast<bool>(regs[i.GetGuardRegister()].GetValue())) {
           for (const auto &p : blocks_) {
-            if (p.first.second == i.GetDstRegister()) {
+            if (p.first.second != "" && p.first.second == i.GetDstRegister()) {
 			  if (Options::verbose) {
 				Logger::Log("PtxPart::ExecuteOneThread | Setting Jump to " + p.first.second + " (Block number: " + std::to_string(p.first.first) + ")\n", "DEBUG");
 			  }
@@ -212,7 +226,7 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
         }
       } else {
         for (const auto &p : blocks_) {
-          if (p.first.second == i.GetDstRegister()) {
+          if (p.first.second != "" && p.first.second == i.GetDstRegister()) {
 			if (Options::verbose) {
 			  Logger::Log("PtxPart::ExecuteOneThread | Setting Jump to " + p.first.second + " (Block number: " + std::to_string(p.first.first) + ")\n", "DEBUG");
 			}
@@ -225,15 +239,21 @@ unsigned int PtxPart::ExecuteOneThread(unsigned int tid) {
     }
   }
 
+
   for (const auto &b : execution_tracker) {
     for (const auto &p : blocks_) {
       if (p.first.first == b) {
-        sum_of_instructions += p.second.size();
+        result.total_ic += p.second.size();
+        for (const auto &i : p.second) {
+          if (i.GetInstructionCategory() == kFloatingPoint) {
+            ++result.fp_ic;
+          }
+        }
       }
     }
   }
 
-  return sum_of_instructions;
+  return {result, execution_tracker};
 }
 
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {

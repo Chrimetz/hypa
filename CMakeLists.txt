@@ -35,7 +35,7 @@ set(SOURCES
     src/data_structures/options.h
     src/logger.cc
     src/logger.h
-    src/data_structures/string_helpers.h)
+    src/data_structures/string_helpers.h src/data_structures/instruction_counts.h)
 
 add_executable(ptx_analyser ${SOURCES} src/main.cc src/iss/iss_s64.cc)
 
