@@ -125,7 +125,7 @@ bool HandleDirective(const std::string &line, const std::string &directive, std:
   }
 }
 
-void HandleLine(const std::string &line, PtxProgram &ptx) {
+void handle_line(const std::string &line, PtxProgram &ptx) {
   if (IsDirective(line)) {
     boost::smatch match;
     if (HandleDirective(line, "version", ptx.version_) || HandleDirective(line, "target", ptx.target_)
@@ -191,13 +191,14 @@ void HandleLine(const std::string &line, PtxProgram &ptx) {
     boost::regex_search(line, m, boost::regex("[a-zA-Z]+"));
 
     if (m.size() == 1) {
-      PtxInstruction i(ptx.GetNewInstructionId(), line, m[0], ptx.GetGraphRef());
+      PtxInstruction i(ptx.GetNewInstructionId(), line, m[0]);
       ptx.AddInstruction(i);
 	  ptx.AddInstructionEdge(i);
+      ptx.AddRegisterEdge(i);
 
-	  if (i.GetInstructionName() == "bra") {
+	  if (i.GetInstructionKeyword() == kBra) {
 		ptx.AddImportantInstruction(i);
-	  } else if (i.GetInstructionName() == "ret") {
+	  } else if (i.GetInstructionKeyword() == kRet) {
         ptx.AddImportantInstruction(i);
 	  }
     } else {

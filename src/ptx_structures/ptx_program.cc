@@ -94,10 +94,6 @@ unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
   return count;
 }
 
-Graph<std::string> &PtxProgram::GetGraphRef() {
-  return parts_[parts_.size() - 1].GetRegisterGraphRef();
-}
-
 void PtxProgram::ExportGraphs(std::string folder) {
   for (size_t i = 0; i < parts_.size(); i++) {
 	parts_[i].ExportRegisterGraphs(folder + "/register/Part_" + std::to_string(i) + ".dot");
@@ -115,6 +111,10 @@ unsigned int PtxProgram::GetNewInstructionId() {
 
 void PtxProgram::AddInstructionEdge(const PtxInstruction &i) {
   parts_[parts_.size() - 1].AddInstructionEdge(i);
+}
+
+void PtxProgram::AddRegisterEdge(const PtxInstruction &i) {
+  parts_[parts_.size() - 1].AddRegisterEdge(i);
 }
 
 void PtxProgram::AddImportantInstruction(const PtxInstruction &i) {

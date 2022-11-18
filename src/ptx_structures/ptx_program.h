@@ -36,11 +36,11 @@ class PtxProgram {
   unsigned int GetCTACount() const;
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs);
-  Graph<std::string> &GetGraphRef();
   void ExportGraphs(std::string folder);
   void SetGlobalDefinitions(bool state);
   unsigned int GetNewInstructionId();
   void AddInstructionEdge(const PtxInstruction &i);
+  void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   size_t GetNumberOfInstructionsToExecute() const;
 };

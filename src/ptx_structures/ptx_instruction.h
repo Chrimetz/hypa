@@ -28,14 +28,12 @@ class PtxInstruction {
 
   std::vector<std::string> GetArgs(const std::string &line);
   void HandleKeyword();
-  static std::string ExtractReg(const std::string &r);
  public:
-  std::string name_;
   InstructionType type_;
   unsigned int bit_width_;
   int weight_ = 1;
 
-  PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g);
+  PtxInstruction(unsigned int id, std::string line, std::string name);
   bool operator<(const PtxInstruction &i) const;
   bool operator==(const PtxInstruction &i) const;
   friend std::ostream &operator<<(std::ostream &out, const PtxInstruction &i);
@@ -53,6 +51,7 @@ class PtxInstruction {
   void SetBlockId(unsigned int block_id);
   unsigned int GetBlockId() const;
   InstructionType GetInstructionCategory() const;
+  static std::string ExtractReg(const std::string &r);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_

@@ -32,12 +32,12 @@ class PtxPart {
   void AddInstruction(PtxInstruction &i);
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs) const;
-  Graph<std::string> &GetRegisterGraphRef();
   void ExportRegisterGraphs(std::string filename);
   void ExportInstructionGraphs(std::string filename);
   InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
   void AddInstructionEdge(const PtxInstruction &i);
+  void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
 };
 

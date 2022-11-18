@@ -78,10 +78,6 @@ unsigned int PtxPart::GetNumberRegisters(const RegisterState &rs) const {
   return count;
 }
 
-Graph<std::string> &PtxPart::GetRegisterGraphRef() {
-  return registerGraph_;
-}
-
 void PtxPart::ExportRegisterGraphs(std::string filename) {
   registerGraph_.ExportDotFile(filename);
 }
@@ -279,8 +275,22 @@ void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   }
 }
 
+void PtxPart::AddRegisterEdge(const PtxInstruction &i) {
+  if (i.GetInstructionKeyword() != kBra && i.GetInstructionKeyword() != kRet) {
+    for (const auto &src : i.GetSrcRegister()) {
+      registerGraph_.AddEdge(PtxInstruction::ExtractReg(src), PtxInstruction::ExtractReg(i.GetDstRegister()));
+    }
+  }
+}
+
 void PtxPart::AddImportantInstruction(const PtxInstruction &i) {
   instructionGraph_.AddImportant(i);
+  if (i.HasGuard() && i.GetGuardRegister() != "") {
+    registerGraph_.AddImportant(PtxInstruction::ExtractReg(i.GetGuardRegister()));
+  } else if (i.GetInstructionKeyword() != kBra && i.GetInstructionKeyword() != kRet) {
+    std::string dst = PtxInstruction::ExtractReg(i.GetDstRegister());
+    registerGraph_.AddImportant(PtxInstruction::ExtractReg(i.GetDstRegister()));
+  }
 }
 
 size_t PtxPart::GetNumberOfInstructionsToExecute() const {

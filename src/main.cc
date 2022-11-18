@@ -111,7 +111,7 @@ void handle_filename(const std::string &filename) {
       std::getline(ptx_file, line);
       Trim(line);
       if (!line.empty() && !IsComment(line)) {
-        HandleLine(line, pp);
+        handle_line(line, pp);
       }
     }
   }

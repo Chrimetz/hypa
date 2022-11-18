@@ -65,6 +65,8 @@ void PtxInstruction::HandleKeyword() {
   size_t keyword_pos = first_arg.find('.');
   if (keyword_pos != std::string::npos) {
     keyword = first_arg.substr(0, keyword_pos);
+  } else {
+    keyword = first_arg;
   }
 
   // get data type
@@ -287,7 +289,7 @@ std::string PtxInstruction::ExtractReg(const std::string &r) {
   }
 }
 
-PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string name, Graph<std::string> &g) {
+PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string name) {
   id_ = id;
   // type
   boost::smatch type;
@@ -314,26 +316,11 @@ PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string na
   args_ = GetArgs(line);
   HandleKeyword();
 
-  // TODO: Mark Registers?
-  if (guard_predicate_) {
-    g.AddEdge(ExtractReg(args_[0].substr(1)), ExtractReg(args_[2]));
-    g.AddImportant(ExtractReg(args_[2]));
-  } else {
-    switch (args_.size()) {
-      case 3:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        break;
-      case 4:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
-        break;
-      case 5:g.AddEdge(ExtractReg(args_[2]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[3]), ExtractReg(args_[1]));
-        g.AddEdge(ExtractReg(args_[4]), ExtractReg(args_[1]));
-        break;
-    }
+  if (keyword_ == kBra) {
+
   }
 
   raw_line_ = std::move(line);
-  name_ = std::move(name);
 }
 
 const std::string &PtxInstruction::GetRawLine() const {

@@ -13,7 +13,7 @@ std::string &RemoveCommas(std::string &s);
 bool IsComment(const std::string &line);
 bool IsDirective(const std::string &line);
 bool IsLabel(const std::string &line);
-void HandleLine(const std::string &line, PtxProgram &ptx);
+void handle_line(const std::string &line, PtxProgram &ptx);
 size_t NextArgWhitespaceSeperated(const std::string &s);
 Type GetType(const std::string &s);
 
