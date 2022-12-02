@@ -13,6 +13,8 @@ class Logger {
   inline static std::ofstream log_file_;
   inline static std::ofstream error_file_;
   inline static std::mutex output_file_mutex_;
+  inline static std::mutex log_file_mutex_;
+  inline static std::mutex error_file_mutex_;
  public:
   static void OpenFile();
   static void CloseFile();

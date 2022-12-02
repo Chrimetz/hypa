@@ -178,27 +178,32 @@ void Graph<T>::PrintRawGraph() const {
 
 template<typename T>
 std::set<T> Graph<T>::GetAncestorsOfImportant() const {
-  std::set<T> to_be_colored(importantList_);
-  size_t old_size = 0;
+  std::set<T> result;
+  std::set<T> temp;
+  std::set<T> search;
 
-  while (to_be_colored.size() != old_size) {
-	old_size = to_be_colored.size();
+  for (const auto &e : importantList_) {
+	search.insert(e);
+  }
 
-	for (const auto &s : to_be_colored) {
-	  auto l = decList_.find(s);
+  while (!search.empty()) {
+	temp.clear();
+
+	for (const auto &e : search) {
+	  auto l = decList_.find(e);
 	  if (l != decList_.end()) {
-		for (const auto &dec : decList_.at(s)) {
-		  to_be_colored.insert(dec);
+		for (const auto &p : l->second) {
+		  temp.insert(p);
+		  result.insert(p);
 		}
 	  }
 	}
+
+	search.clear();
+	search = temp;
   }
 
-  for (const auto &s : importantList_) {
-	to_be_colored.erase(s);
-  }
-
-  return to_be_colored;
+  return result;
 }
 
 template<typename T>

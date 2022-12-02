@@ -50,6 +50,7 @@ void Logger::Log(std::string msg, std::string level) {
   tm *ltm = localtime(&now);
 
   if (level == "ERROR") {
+    std::lock_guard<std::mutex> guard(error_file_mutex_);
     error_file_ << ltm->tm_hour;
     error_file_ << ":";
     error_file_ << ltm->tm_min;
@@ -60,6 +61,7 @@ void Logger::Log(std::string msg, std::string level) {
     error_file_ << " | ";
     error_file_ << msg;
   } else {
+    std::lock_guard<std::mutex> guard(log_file_mutex_);
     log_file_ << ltm->tm_hour;
     log_file_ << ":";
     log_file_ << ltm->tm_min;
