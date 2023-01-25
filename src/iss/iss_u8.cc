@@ -2,8 +2,7 @@
 
 #include "../logger.h"
 
-std::map<std::string, PtxRegister> &Iss::U8Iss(const PtxInstruction &i,
-                                               std::map<std::string, PtxRegister> &regs) {
+std::map<std::string, PtxRegister> &Iss::U8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   uint8_t src0;
   /*uint8_t src1;
   uint8_t dst;*/
@@ -38,7 +37,8 @@ std::map<std::string, PtxRegister> &Iss::U8Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        Logger::Log("Iss::U8Iss | Conversion from u8 to " + i.GetModifier()[i.GetModifier().size() - 2] + " not supported yet\n", "ERROR");
+        Logger::Log("Iss::U8Iss | Conversion from u8 to " + i.GetModifier()[i.GetModifier().size() - 2]
+                        + " not supported yet\n", "ERROR");
       }
       /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));

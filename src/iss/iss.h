@@ -31,7 +31,8 @@ class Iss {
   static uint64_t CastWrapperUB64(const PtxRegister &reg);
   static bool CastWrapperPred(const PtxRegister &reg);
  public:
-  static std::map<std::string, PtxRegister> &Execute(const std::set<PtxInstruction>& instructions, std::map<std::string, PtxRegister> &regs);
+  static std::map<std::string, PtxRegister> &Execute(const std::set<PtxInstruction> &instructions,
+                                                     std::map<std::string, PtxRegister> &regs);
 };
 
 #endif //PTX_ANALYSER_SRC_ISS_ISS_H_

@@ -2,8 +2,7 @@
 
 #include "../logger.h"
 
-std::map<std::string, PtxRegister> &Iss::PredIss(const PtxInstruction &i,
-                                                 std::map<std::string, PtxRegister> &regs) {
+std::map<std::string, PtxRegister> &Iss::PredIss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   bool src0;
   bool src1;
   bool dst;

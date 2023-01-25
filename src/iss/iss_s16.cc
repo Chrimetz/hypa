@@ -2,8 +2,7 @@
 
 #include "../logger.h"
 
-std::map<std::string, PtxRegister> &Iss::S16Iss(const PtxInstruction &i,
-                                                std::map<std::string, PtxRegister> &regs) {
+std::map<std::string, PtxRegister> &Iss::S16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   int16_t src0;
   int16_t src1;
   int16_t src2;
@@ -142,7 +141,8 @@ std::map<std::string, PtxRegister> &Iss::S16Iss(const PtxInstruction &i,
         regs[i.GetDstRegister()].SetValue(static_cast<int64_t>(src0));
         regs[i.GetDstRegister()].SetType(kS64);
       } else {
-        Logger::Log("Iss::S16Iss | Conversion from s16 to " + i.GetModifier()[i.GetModifier().size() - 2] + " not supported yet\n", "ERROR");
+        Logger::Log("Iss::S16Iss | Conversion from s16 to " + i.GetModifier()[i.GetModifier().size() - 2]
+                        + " not supported yet\n", "ERROR");
       }
       /*} else if (i.GetModifier()[i.GetModifier().size()-2] == "f16") {
         regs[i.GetDstRegister()].SetValue(static_cast<float>(src0));
@@ -153,8 +153,7 @@ std::map<std::string, PtxRegister> &Iss::S16Iss(const PtxInstruction &i,
       }*/
       break;
       // Comparison and Selection Instructions
-    case kSelp:
-      src0 = CastWrapperS16(regs[i.GetSrcRegister()[0]]);
+    case kSelp:src0 = CastWrapperS16(regs[i.GetSrcRegister()[0]]);
       src1 = CastWrapperS16(regs[i.GetSrcRegister()[1]]);
       src2 = CastWrapperS16(regs[i.GetSrcRegister()[2]]);
 

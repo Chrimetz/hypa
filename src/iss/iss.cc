@@ -8,11 +8,11 @@ void register_dump(std::string func, const std::map<std::string, PtxRegister> &r
   std::string output = func + " | Register Dump\n";
 
   for (const auto &r : regs) {
-	output += "    ";
-	output += r.first;
-	output += ": ";
-	output += r.second.ToString();
-	output += "\n";
+    output += "    ";
+    output += r.first;
+    output += ": ";
+    output += r.second.ToString();
+    output += "\n";
   }
 
   Logger::Log(output, "DEBUG");
@@ -202,13 +202,15 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
                                                  std::map<std::string, PtxRegister> &regs) {
 
   for (const PtxInstruction &i : instructions) {
-	if(Options::verbose) {
-	  Logger::Log("Iss::Execute | Starting to Execute: \"" + i.GetRawLine() + "\" ID: " + std::to_string(i.GetId()) + "\n", "TRACE");
-	}
+    if (Options::verbose) {
+      Logger::Log(
+          "Iss::Execute | Starting to Execute: \"" + i.GetRawLine() + "\" ID: " + std::to_string(i.GetId()) + "\n",
+          "TRACE");
+    }
 
-	if (i.HasGuard() && CastWrapperS64(regs[i.GetGuardRegister()]) == i.GetGuardMod()) {
-		continue;
-	}
+    if (i.HasGuard() && CastWrapperS64(regs[i.GetGuardRegister()]) == i.GetGuardMod()) {
+      continue;
+    }
 
     for (const auto &r : i.GetSrcRegister()) {
       if (r[0] != '%') {
@@ -217,10 +219,10 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
           size_t pos_minus = r.find('-');
           if (pos_plus != std::string::npos) {
             Logger::Log("Iss::Execute | Reg: " + r.substr(1, pos_plus - 1) + " Offset (+): "
-                      + r.substr(pos_plus + 1, r.size() - pos_plus - 2) + "\n", "DEBUG");
+                            + r.substr(pos_plus + 1, r.size() - pos_plus - 2) + "\n", "DEBUG");
           } else if (pos_minus != std::string::npos) {
             Logger::Log("Iss::Execute | Reg: " + r.substr(1, pos_minus - 1) + " Offset (-): "
-                      + r.substr(pos_minus + 1, r.size() - pos_minus - 2) + "\n", "DEBUG");
+                            + r.substr(pos_minus + 1, r.size() - pos_minus - 2) + "\n", "DEBUG");
           } else {
             Logger::Log("Iss::Execute | Reg: " + r.substr(1, r.size() - 2) + "\n", "DEBUG");
           }

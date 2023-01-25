@@ -92,8 +92,8 @@ unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
 
 void PtxProgram::ExportGraphs(std::string folder) {
   for (size_t i = 0; i < parts_.size(); i++) {
-	parts_[i].ExportRegisterGraphs(folder + "/register/Part_" + std::to_string(i) + ".dot");
-	parts_[i].ExportInstructionGraphs(folder + "/instructions/Part_" + std::to_string(i) + ".dot");
+    parts_[i].ExportRegisterGraphs(folder + "/register/Part_" + std::to_string(i) + ".dot");
+    parts_[i].ExportInstructionGraphs(folder + "/instructions/Part_" + std::to_string(i) + ".dot");
   }
 }
 
@@ -121,7 +121,7 @@ size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
   size_t count = 0;
 
   for (const auto &p : parts_) {
-	count += p.GetNumberOfInstructionsToExecute();
+    count += p.GetNumberOfInstructionsToExecute();
   }
 
   return count;
