@@ -7,6 +7,7 @@
 
 #include <map>
 #include <set>
+#include <list>
 #include <string>
 
 #include <filesystem>
@@ -26,6 +27,7 @@ class Graph {
   void ExportDotFile(const std::string &filename) const;
   void PrintRawGraph() const;
   std::set<T> GetAncestorsOfImportant() const;
+  std::set<T> GetAncestorsOfImportantFast(std::set<T> &id_set);
   std::set<T> GetImportant() const;
 };
 
@@ -204,6 +206,37 @@ std::set<T> Graph<T>::GetAncestorsOfImportant() const {
   }
 
   return result;
+}
+
+template<typename T>
+std::set<T> Graph<T>::GetAncestorsOfImportantFast(std::set<T> &id_set) {
+  std::set<T> res_set;
+  std::list<T> temp_set;
+  std::list<T> search_set;
+
+  for (typename std::set<T>::iterator it=importantList_.begin(); it!=importantList_.end(); it++) {
+    search_set.push_back(*it);
+  }
+
+  while (!search_set.empty()) {
+    for (auto &i : search_set) {
+      for (auto &p : i.GetParents()) {
+        auto pos = id_set.find(p);
+        if (pos != id_set.end()) {
+          temp_set.push_back(*pos);
+        }
+      }
+    }
+
+    search_set.clear();
+    search_set = temp_set;
+    for (const auto &t : temp_set) {
+      res_set.insert(t);
+    }
+    temp_set.clear();
+  }
+
+  return res_set;
 }
 
 template<typename T>

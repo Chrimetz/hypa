@@ -4,9 +4,7 @@
 
 #include "ptx_instruction.h"
 
-#include "../data_structures/instruction_type.h"
 #include "../parser_tools.h"
-#include "../data_structures/graph.h"
 #include "../data_structures/options.h"
 
 #include <utility>
@@ -31,10 +29,10 @@ std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
     size_t gpos = mut_line.find_first_of(" \t");
     if (mut_line[1] == '!') {
       guard_register_ = mut_line.substr(2, gpos - 2);
-      guard_not_ = true;
+      guard_mod_ = false;
     } else {
       guard_register_ = mut_line.substr(1, gpos - 1);
-      guard_not_ = false;
+      guard_mod_ = true;
     }
 
     mut_line = mut_line.substr(gpos);
@@ -316,10 +314,6 @@ PtxInstruction::PtxInstruction(unsigned int id, std::string line, std::string na
   args_ = GetArgs(line);
   HandleKeyword();
 
-  if (keyword_ == kBra) {
-
-  }
-
   raw_line_ = std::move(line);
 }
 
@@ -342,17 +336,8 @@ unsigned int PtxInstruction::GetId() const {
 std::vector<std::string> PtxInstruction::GetSrcRegister() const {
   std::vector<std::string> v;
 
-  /*for (size_t i = args_.size() - 1; i > 1; i--) {
-    if (1 || args_[i].front() == '[' || args_[i].front() == '%') {
-      v.push_back(args_[i]);
-    }
-  }*/
-
   for (size_t i = 2; i < args_.size(); i++) {
-	// TODO: Soll das so?
-    if (1 || args_[i].front() == '[' || args_[i].front() == '%') {
-      v.push_back(args_[i]);
-    }
+    v.push_back(args_[i]);
   }
 
   return v;
@@ -422,6 +407,10 @@ std::string PtxInstruction::GetGuardRegister() const {
   return guard_register_;
 }
 
+bool PtxInstruction::GetGuardMod() const {
+  return guard_mod_;
+}
+
 void PtxInstruction::SetBlockId(unsigned int block_id) {
   block_id_ = block_id;
 }
@@ -430,6 +419,14 @@ unsigned int PtxInstruction::GetBlockId() const {
   return block_id_;
 }
 
-InstructionType PtxInstruction::GetInstructionCategory() const {
+InstructionCategory PtxInstruction::GetInstructionCategory() const {
   return instruction_category_;
+}
+
+void PtxInstruction::AddParent(const PtxInstruction &i) {
+  parents_.insert(i);
+}
+
+std::set<PtxInstruction> PtxInstruction::GetParents() {
+  return parents_;
 }

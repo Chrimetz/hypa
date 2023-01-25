@@ -208,7 +208,10 @@ std::map<std::string, PtxRegister> &Iss::Execute(const std::set<PtxInstruction> 
   for (const PtxInstruction &i : instructions) {
 	if(Options::verbose) {
 	  Logger::Log("Iss::Execute | Starting to Execute: \"" + i.GetRawLine() + "\" ID: " + std::to_string(i.GetId()) + "\n", "TRACE");
-	  //register_dump("Iss::Execute", regs);
+	}
+
+	if (i.HasGuard() && CastWrapperS64(regs[i.GetGuardRegister()]) == i.GetGuardMod()) {
+		continue;
 	}
 
     for (const auto &r : i.GetSrcRegister()) {

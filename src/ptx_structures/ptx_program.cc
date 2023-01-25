@@ -109,7 +109,7 @@ unsigned int PtxProgram::GetNewInstructionId() {
   return instruction_id_counter_++;
 }
 
-void PtxProgram::AddInstructionEdge(const PtxInstruction &i) {
+void PtxProgram::AddInstructionEdge(PtxInstruction &i) {
   parts_[parts_.size() - 1].AddInstructionEdge(i);
 }
 

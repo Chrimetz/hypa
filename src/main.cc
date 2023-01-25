@@ -50,7 +50,9 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
   }
 }
 
-void write_to_csv(const std::string &filename, PtxProgram &pp) {
+void write_to_csv(const std::string &filename,
+                  PtxProgram &pp,
+                  auto &start_static) {
   std::string output = "\"" + filename + "\";";
   output += "\"" + pp.version_ + "\";";
   output += "\"" + pp.target_ + "\";";
@@ -60,8 +62,14 @@ void write_to_csv(const std::string &filename, PtxProgram &pp) {
   output += "\"" + std::to_string(pp.threads_) + "\";";
   output += "\"" + std::to_string(pp.GetInstructionsAllThreads()) + "\"";
 
+  auto end_static = std::chrono::high_resolution_clock::now();
+  auto duration_static = duration_cast<std::chrono::milliseconds>(end_static - start_static);
+  if (Options::verbose) {
+	Logger::Log("main:write_to_csv | Static Duration: " + std::to_string(duration_static.count()) + "ms", "DEBUG");
+  }
+
   if (!Options::static_mode) {
-    auto start = std::chrono::high_resolution_clock::now();
+    auto start_dynamic = std::chrono::high_resolution_clock::now();
     unsigned int i = 0;
     InstructionCounts result;
     for (auto p = pp.parts_.begin(); p != pp.parts_.end(); ++p, ++i) {
@@ -90,9 +98,14 @@ void write_to_csv(const std::string &filename, PtxProgram &pp) {
     }
     output += "\"";
 
-    auto end = std::chrono::high_resolution_clock::now();
-    auto duration = duration_cast<std::chrono::milliseconds>(end - start);
-    output += ";\"" + std::to_string(duration.count()) + "\"";
+    auto end_dynamic = std::chrono::high_resolution_clock::now();
+    auto duration_dynamic = duration_cast<std::chrono::milliseconds>(end_dynamic - start_dynamic);
+    auto duration_total = duration_cast<std::chrono::milliseconds>(end_dynamic - start_static);
+		output += ";\"" + std::to_string(duration_dynamic.count()) + "\"";
+		if (Options::verbose) {
+			Logger::Log("main:write_to_csv | Dynamic Duration: " + std::to_string(duration_dynamic.count()) + "ms", "DEBUG");
+			Logger::Log("main:write_to_csv | Total Duration: " + std::to_string(duration_total.count()) + "ms", "DEBUG");
+		}
   }
 
   output += "\n";
@@ -101,6 +114,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp) {
 }
 
 void handle_filename(const std::string &filename) {
+  auto start_static = std::chrono::high_resolution_clock::now();
   std::ifstream ptx_file(filename);
 
   PtxProgram pp;
@@ -118,12 +132,6 @@ void handle_filename(const std::string &filename) {
 
   ptx_file.close();
 
-  if (Options::csv) {
-    write_to_csv(filename, pp);
-  } else {
-    write_to_terminal(filename, pp);
-  }
-
   if (Options::graphs) {
     std::string graph_path("graphs/");
 
@@ -136,6 +144,13 @@ void handle_filename(const std::string &filename) {
 
     pp.ExportGraphs(graph_path);
   }
+
+  if (Options::csv) {
+    write_to_csv(filename, pp, start_static);
+  } else {
+    write_to_terminal(filename, pp);
+  }
+
 }
 
 void thread_runner(std::queue<std::string> &files, std::mutex &mtx) {

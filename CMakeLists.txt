@@ -16,7 +16,7 @@ set(SOURCES
     src/parser_tools.h
     src/ptx_structures/ptx_part.cc
     src/ptx_structures/ptx_part.h
-    src/data_structures/instruction_type.h
+    src/data_structures/instruction_category.h
     src/data_structures/graph.h
     src/data_structures/instruction_keyword.h
     src/iss/iss.cc
@@ -35,9 +35,11 @@ set(SOURCES
     src/data_structures/options.h
     src/logger.cc
     src/logger.h
-    src/data_structures/string_helpers.h src/data_structures/instruction_counts.h)
+    src/data_structures/string_helpers.h
+    src/data_structures/instruction_counts.h
+    src/data_structures/parents.h)
 
-add_executable(ptx_analyser ${SOURCES} src/main.cc src/iss/iss_s64.cc)
+add_executable(hypa ${SOURCES} src/main.cc)
 
 if(CMAKE_PROJECT_NAME STREQUAL ptx_analyser AND BUILD_TESTS)
   enable_testing()

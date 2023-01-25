@@ -2,12 +2,12 @@
 // Created by torben on 16.05.22.
 //
 
-#ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_TYPE_H_
-#define PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_TYPE_H_
+#ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_CATEGORY_H_
+#define PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_CATEGORY_H_
 
 // EP = Extended Precision
 // HP = Half Precision
-enum InstructionType {
+enum InstructionCategory {
   kIntegerArithmetic,
   kEPIntegerArithmetic,
   kFloatingPoint,
@@ -27,5 +27,5 @@ enum InstructionType {
   kMiscellaneous,
 };
 
-#endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_TYPE_H_
+#endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_CATEGORY_H_
 

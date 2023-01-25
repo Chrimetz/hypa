@@ -39,7 +39,7 @@ class PtxProgram {
   void ExportGraphs(std::string folder);
   void SetGlobalDefinitions(bool state);
   unsigned int GetNewInstructionId();
-  void AddInstructionEdge(const PtxInstruction &i);
+  void AddInstructionEdge(PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   size_t GetNumberOfInstructionsToExecute() const;

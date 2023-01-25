@@ -36,7 +36,7 @@ class PtxPart {
   void ExportInstructionGraphs(std::string filename);
   InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
-  void AddInstructionEdge(const PtxInstruction &i);
+  void AddInstructionEdge(PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
 };
