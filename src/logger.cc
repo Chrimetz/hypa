@@ -1,7 +1,3 @@
-//
-// Created by torben on 14.10.22.
-//
-
 #include "logger.h"
 #include "data_structures/options.h"
 

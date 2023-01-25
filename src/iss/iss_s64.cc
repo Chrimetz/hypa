@@ -1,7 +1,3 @@
-//
-// Created by torben on 08.09.22.
-//
-
 #include "iss.h"
 
 #include "../logger.h"

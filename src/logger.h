@@ -1,7 +1,3 @@
-//
-// Created by torben on 14.10.22.
-//
-
 #ifndef PTX_ANALYSER_SRC_LOGGER_H_
 #define PTX_ANALYSER_SRC_LOGGER_H_
 

@@ -1,7 +1,3 @@
-//
-// Created by torben on 20.07.22.
-//
-
 #include "ptx_register.h"
 
 #include "../data_structures/string_helpers.h"

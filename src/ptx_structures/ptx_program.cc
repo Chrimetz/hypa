@@ -1,7 +1,3 @@
-//
-// Created by torben on 20.04.22.
-//
-
 #include "ptx_program.h"
 
 #include <iostream>

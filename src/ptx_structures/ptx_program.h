@@ -1,7 +1,3 @@
-//
-// Created by torben on 20.04.22.
-//
-
 #ifndef PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_
 #define PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_
 

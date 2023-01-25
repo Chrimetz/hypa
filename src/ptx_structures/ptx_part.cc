@@ -1,7 +1,3 @@
-//
-// Created by torben on 13.05.22.
-//
-
 #include "ptx_part.h"
 #include "../data_structures/ptx_register.h"
 #include "../iss/iss.h"
@@ -229,7 +225,6 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
       }
       if (i.GetInstructionKeyword() == kRet) {
         // terminate the while loop
-        // TODO Torben: funktioniert das mit dem return so auch wenn der return mittendrin ist, wie bei diesem einem Programm
         block_pointer = blocks_.size();
         break;
       } else if (i.HasGuard()) {

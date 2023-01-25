@@ -1,7 +1,3 @@
-//
-// Created by torben on 06.05.22.
-//
-
 #ifndef PTX_ANALYSER_SRC_PARSER_TOOLS_H_
 #define PTX_ANALYSER_SRC_PARSER_TOOLS_H_
 

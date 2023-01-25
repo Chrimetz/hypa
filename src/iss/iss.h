@@ -1,7 +1,3 @@
-//
-// Created by torben on 11.07.22.
-//
-
 #ifndef PTX_ANALYSER_SRC_ISS_ISS_H_
 #define PTX_ANALYSER_SRC_ISS_ISS_H_
 

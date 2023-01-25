@@ -1,7 +1,3 @@
-//
-// Created by torben on 11.07.22.
-//
-
 #include "iss.h"
 
 #include "../data_structures/options.h"

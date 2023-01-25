@@ -1,7 +1,3 @@
-//
-// Created by torben on 23.11.22.
-//
-
 #ifndef PTX_ANALYSER_SRC_DATA_STRUCTURES_PARENTS_H_
 #define PTX_ANALYSER_SRC_DATA_STRUCTURES_PARENTS_H_
 

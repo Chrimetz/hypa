@@ -1,7 +1,3 @@
-//
-// Created by torben on 06.05.22.
-//
-
 #include "parser_tools.h"
 #include "data_structures/register_state.h"
 #include "data_structures/type.h"

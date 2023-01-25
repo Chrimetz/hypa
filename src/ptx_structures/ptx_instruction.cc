@@ -1,7 +1,3 @@
-//
-// Created by torben on 12.05.22.
-//
-
 #include "ptx_instruction.h"
 
 #include "../parser_tools.h"
@@ -47,7 +43,6 @@ std::vector<std::string> PtxInstruction::GetArgs(const std::string &line) {
     v.push_back(*i);
   }
 
-  // TODO: Good for the Graph but not ISS?!
   if (guard_predicate_) {
     v.push_back(guard_register_);
   }
