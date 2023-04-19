@@ -88,18 +88,24 @@ InstructionCounts PtxPart::Execute() {
     result.total_ic += (c.total_ic * threads_);
     result.fp_ic += (c.fp_ic * threads_);
     result.exec_ic += c.exec_ic;
+    result.branch_effiency = 100;
   } else {
     //result.db_list = std::list<unsigned int>();
-    std::set<std::list<unsigned int>> branch_orders;
+    
+    std::set<std::list<unsigned int>> divergent_branch_orders;
+    std::list<std::list<unsigned int>> branch_orders;
     for (unsigned int tid = 0; tid < threads_; tid++) {
       auto [c, et] = ExecuteOneThread(tid);
-      branch_orders.insert(et);
+      branch_orders.push_back(et);
+      divergent_branch_orders.insert(et);
       result.total_ic += c.total_ic;
       result.fp_ic += c.fp_ic;
       result.exec_ic += c.exec_ic;
     }
-    result.db_list.push_back(branch_orders.size());
-    result.divergent_branches = branch_orders.size();
+    result.db_list.push_back(branch_orders.size());    
+    result.divergent_branches = divergent_branch_orders.size();
+
+    result.branch_effiency = 100.0 * ((static_cast<double>(branch_orders.size()) - static_cast<double>(divergent_branch_orders.size())) / static_cast<double>(branch_orders.size()));    
   }
 
   return result;

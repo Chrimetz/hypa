@@ -43,10 +43,12 @@ void write_to_terminal(const std::string &filename, PtxProgram &pp) {
       }
       InstructionCounts c = p->Execute();
       result.total_ic += c.total_ic;
-      result.fp_ic += c.fp_ic;
+      result.fp_ic += c.fp_ic;      
+      result.branch_effiency += c.branch_effiency; 
     }
     std::cout << "Dynamic Instruction Count: " << result.total_ic << "\n";
     std::cout << "FP Instructions (Dynamic): " << result.fp_ic << "\n";
+    std::cout << "Branch Efficiency: " << (result.branch_effiency / i) << "\n";
   }
 }
 
@@ -79,6 +81,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
       result.fp_ic += c.fp_ic;
       result.exec_ic += c.exec_ic;
       result.divergent_branches += c.divergent_branches;
+      result.branch_effiency += c.branch_effiency
       for (const auto &i : c.db_list) {
         result.db_list.push_back(i);
       }
@@ -89,6 +92,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
     output +=
         ";\"" + std::to_string((static_cast<float>(result.exec_ic) / static_cast<float>(result.total_ic)) * 100) + "\"";
     output += ";\"" + std::to_string(result.divergent_branches) + "\"";
+    output += ";\"" + std::to_string((result.branch_effiency / i)) + "\"";
     output += ";\"";
     for (const auto &i : result.db_list) {
       output += std::to_string(i);

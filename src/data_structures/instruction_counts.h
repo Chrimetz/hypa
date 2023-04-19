@@ -12,6 +12,8 @@ struct InstructionCounts {
   unsigned int exec_ic = 0;
   // number of divergent branches
   unsigned int divergent_branches = 0;
+  // ratio between divergent branches and all branches
+  double branch_effiency = 0;
   // list of the number of divergent branches in each CTA -> one entry = one CTA
   std::list<unsigned int> db_list;
 };
