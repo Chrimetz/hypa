@@ -86,13 +86,12 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
         result.db_list.push_back(i);
       }
     }
-    double branch_efficiency = result.branch_effiency / i;
     output += ";\"" + std::to_string(result.total_ic) + "\"";
     output += ";\"" + std::to_string(result.fp_ic) + "\"";
     output += ";\"" + std::to_string(result.exec_ic) + "\"";
     output += ";\"" + std::to_string((static_cast<float>(result.exec_ic) / static_cast<float>(result.total_ic)) * 100) + "\"";
     output += ";\"" + std::to_string(result.divergent_branches) + "\"";
-    output += ";\"" + std::to_string(branch_efficiency) + "\"";
+    output += ";\"" + std::to_string(result.branch_effiency / i) + "\"";
     output += ";\"";
     // for (const auto &i : result.db_list) {
     //   output += std::to_string(i);
@@ -103,7 +102,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
     auto end_dynamic = std::chrono::high_resolution_clock::now();
     auto duration_dynamic = duration_cast<std::chrono::milliseconds>(end_dynamic - start_dynamic);
     auto duration_total = duration_cast<std::chrono::milliseconds>(end_dynamic - start_static);
-    output += ";\"" + std::to_string(duration_dynamic.count()) + "\"";
+    output += std::to_string(duration_dynamic.count()) + "\"";
     if (Options::verbose) {
       Logger::Log("main:write_to_csv | Dynamic Duration: " + std::to_string(duration_dynamic.count()) + "ms", "DEBUG");
       Logger::Log("main:write_to_csv | Total Duration: " + std::to_string(duration_total.count()) + "ms", "DEBUG");

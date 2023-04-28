@@ -287,7 +287,7 @@ void PtxPart::AddInstructionEdge(PtxInstruction &i) {
     for (auto &block : std::ranges::reverse_view(blocks_)) {
       for (auto instrIt = block.second.rbegin(); instrIt != block.second.rend(); ++instrIt) {
         if (s == instrIt->GetDstRegister()) {
-          i.AddParent(*instrIt);
+          //i.AddParent(*instrIt);
           instructionGraph_.AddEdge(*instrIt, i);
         }
       }
