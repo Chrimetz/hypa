@@ -2,10 +2,20 @@ cmake_minimum_required(VERSION 3.21)
 project(ptx_analyser)
 
 set(CMAKE_CXX_STANDARD 20)
+set(Boost_USE_STATIC_LIBS OFF) 
+set(Boost_USE_MULTITHREADED OFF)  
+set(Boost_USE_STATIC_RUNTIME OFF) 
 
 if(DEBUG)
   add_compile_options(-g -Wall -Wextra)
 endif()
+
+find_package(Boost REQUIRED) 
+
+#  add_executable(progname file1.cxx file2.cxx) 
+#    target_link_libraries(progname ${Boost_LIBRARIES})
+
+include_directories("src" ${Boost_INCLUDE_DIRS}) 
 
 set(SOURCES
     src/ptx_structures/ptx_instruction.cc
@@ -39,7 +49,7 @@ set(SOURCES
     src/data_structures/instruction_counts.h
     src/data_structures/parents.h)
 
-add_executable(hypa ${SOURCES} src/main.cc)
+add_executable(hypa ${SOURCES} ${Boost_LIBRARIES} src/main.cc)
 
 if(CMAKE_PROJECT_NAME STREQUAL ptx_analyser AND BUILD_TESTS)
   enable_testing()
