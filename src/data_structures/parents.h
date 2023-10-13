@@ -2,7 +2,7 @@
 #define PTX_ANALYSER_SRC_DATA_STRUCTURES_PARENTS_H_
 
 #include <set>
-#include "../ptx_structures/ptx_instruction.h"
+#include "ptx_structures/ptx_instruction.h"
 
 template<typename T>
 class Parents {

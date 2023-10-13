@@ -1,6 +1,6 @@
 #include "iss.h"
 
-#include "../logger.h"
+#include "logger.h"
 
 std::map<std::string, PtxRegister> &Iss::S64Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   int64_t src0;

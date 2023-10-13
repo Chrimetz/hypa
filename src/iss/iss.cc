@@ -1,8 +1,8 @@
 #include "iss.h"
 
-#include "../data_structures/options.h"
-#include "../logger.h"
-#include "../data_structures/string_helpers.h"
+#include "data_structures/options.h"
+#include "logger.h"
+#include "data_structures/string_helpers.h"
 
 void register_dump(std::string func, const std::map<std::string, PtxRegister> &regs) {
   std::string output = func + " | Register Dump\n";

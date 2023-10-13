@@ -1,6 +1,6 @@
 #include "ptx_register.h"
 
-#include "../data_structures/string_helpers.h"
+#include "data_structures/string_helpers.h"
 
 std::ostream &operator<<(std::ostream &out, const PtxRegister &p) {
   out << "<PTX Register[type: " << TypeToString[p.GetType()] << ",value: ";

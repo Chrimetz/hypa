@@ -1,5 +1,6 @@
 #include "iss.h"
-#include "../logger.h"
+
+#include "logger.h"
 
 std::map<std::string, PtxRegister> &Iss::UB16Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   uint16_t src0;

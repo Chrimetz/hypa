@@ -1,7 +1,7 @@
 #include "ptx_instruction.h"
 
-#include "../parser_tools.h"
-#include "../data_structures/options.h"
+#include "parser_tools.h"
+#include "data_structures/options.h"
 
 #include <utility>
 #include <boost/regex.hpp>

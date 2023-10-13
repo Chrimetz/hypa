@@ -4,8 +4,8 @@
 #include <set>
 #include <list>
 
-#include "../ptx_structures/ptx_program.h"
-#include "../data_structures/ptx_register.h"
+#include "ptx_structures/ptx_program.h"
+#include "data_structures/ptx_register.h"
 
 class Iss {
   static std::map<std::string, PtxRegister> &U8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs);

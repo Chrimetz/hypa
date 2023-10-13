@@ -6,9 +6,9 @@
 #include <map>
 
 #include "ptx_part.h"
-#include "../data_structures/register_state.h"
-#include "../data_structures/type.h"
-#include "../data_structures/graph.h"
+#include "data_structures/register_state.h"
+#include "data_structures/type.h"
+#include "data_structures/graph.h"
 
 class PtxProgram {
   unsigned int instruction_id_counter_ = 0;

@@ -5,10 +5,10 @@
 #include <map>
 
 #include "ptx_instruction.h"
-#include "../data_structures/type.h"
-#include "../data_structures/register_state.h"
-#include "../data_structures/graph.h"
-#include "../data_structures/instruction_counts.h"
+#include "data_structures/type.h"
+#include "data_structures/register_state.h"
+#include "data_structures/graph.h"
+#include "data_structures/instruction_counts.h"
 
 class PtxPart {
   uint32_t ctaid_x;

@@ -5,11 +5,11 @@
 #include <vector>
 #include <iostream>
 
-#include "../data_structures/instruction_keyword.h"
-#include "../data_structures/instruction_category.h"
-#include "../data_structures/graph.h"
-#include "../data_structures/type.h"
-#include "../data_structures/parents.h"
+#include "data_structures/instruction_keyword.h"
+#include "data_structures/instruction_category.h"
+#include "data_structures/graph.h"
+#include "data_structures/type.h"
+#include "data_structures/parents.h"
 
 class PtxInstruction : public Parents<PtxInstruction> {
   unsigned int id_;

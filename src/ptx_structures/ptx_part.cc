@@ -1,9 +1,9 @@
 #include "ptx_part.h"
-#include "../data_structures/ptx_register.h"
-#include "../iss/iss.h"
-#include "../data_structures/options.h"
-#include "../logger.h"
-#include "../data_structures/string_helpers.h"
+#include "data_structures/ptx_register.h"
+#include "iss/iss.h"
+#include "data_structures/options.h"
+#include "logger.h"
+#include "data_structures/string_helpers.h"
 
 #include <ranges>
 #include <boost/regex.hpp>

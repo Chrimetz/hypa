@@ -1,6 +1,6 @@
 #include "iss.h"
 
-#include "../logger.h"
+#include "logger.h"
 
 std::map<std::string, PtxRegister> &Iss::S8Iss(const PtxInstruction &i, std::map<std::string, PtxRegister> &regs) {
   int8_t src0;
