@@ -195,7 +195,7 @@ int main(int argc, char *argv[]) {
     if (Options::csv) {
       if (!Options::static_mode) {
         Logger::Print(
-            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"FP Instructions\";\"Executed Instructions\";\"(Executed instructions/Dynamic Instruction Count)*100\";\"Divergent Branches\";\"Divergent Branches for each Part\";\"Branch Efficiency\";\"Duration (msec)\";\"McCabe\"\n");
+            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"FP Instructions\";\"Executed Instructions\";\"(Executed instructions/Dynamic Instruction Count)*100\";\"Divergent Branches\";\"Divergent Branches for each Part\";\"Branch Efficiency\";\"McCabe\";\"Duration (msec)\"\n");
       } else {
         Logger::Print(
             "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n");
