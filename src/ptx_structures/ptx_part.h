@@ -35,6 +35,7 @@ class PtxPart {
   void AddInstructionEdge(PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
+  void AddBinaryBranch(const PtxInstruction &i);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PART_H_

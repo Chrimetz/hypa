@@ -38,6 +38,7 @@ class PtxProgram {
   void AddInstructionEdge(PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
+  void AddBinaryBranch(const PtxInstruction &i);
   size_t GetNumberOfInstructionsToExecute() const;
 };
 

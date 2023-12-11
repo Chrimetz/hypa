@@ -312,6 +312,10 @@ void PtxPart::AddImportantInstruction(const PtxInstruction &i) {
   }
 }
 
+void PtxPart::AddBinaryBranch(const PtxInstruction &i){
+  instructionGraph_.AddBinaryBranch(i);
+}
+
 size_t PtxPart::GetNumberOfInstructionsToExecute() const {
   return instructionGraph_.GetAncestorsOfImportant().size();
 }

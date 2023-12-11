@@ -16,11 +16,13 @@ class Graph {
   std::map<T, std::set<T>> adjList_;
   std::map<T, std::set<T>> decList_;
   std::set<T> importantList_;
+  std::set<T> binaryBranchList_;
 
  public:
   Graph();
   void AddEdge(const T &src, const T &dst);
   void AddImportant(const T &s);
+  void AddBinaryBranch(const T &s);
   void ExportDotFile(const std::string &filename) const;
   void PrintRawGraph() const;
   std::set<T> GetAncestorsOfImportant() const;
@@ -40,6 +42,10 @@ void Graph<T>::AddEdge(const T &src, const T &dst) {
 template<typename T>
 void Graph<T>::AddImportant(const T &s) {
   importantList_.insert(s);
+}
+template<typename T>
+void Graph<T>::AddBinaryBranch(const T &s){
+  binaryBranchList_.insert(s);
 }
 
 template<typename T>

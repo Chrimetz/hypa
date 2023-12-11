@@ -16,6 +16,8 @@ struct InstructionCounts {
   double branch_effiency = 0;
   // list of the number of divergent branches in each CTA -> one entry = one CTA
   std::list<unsigned int> db_list;
+  // Number of Binary Branches for calculating the McCabe Metric
+  unsigned int binaryBranch = 0;
 };
 
 #endif //PTX_ANALYSER_SRC_DATA_STRUCTURES_INSTRUCTION_COUNTS_H_

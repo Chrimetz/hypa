@@ -117,6 +117,10 @@ void PtxProgram::AddImportantInstruction(const PtxInstruction &i) {
   parts_[parts_.size() - 1].AddImportantInstruction(i);
 }
 
+void PtxProgram::AddBinaryBranch(const PtxInstruction &i){
+  parts_[parts_.size() - 1].AddBinaryBranch(i);
+}
+
 size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
   size_t count = 0;
 

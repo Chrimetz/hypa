@@ -194,6 +194,7 @@ void handle_line(const std::string &line, PtxProgram &ptx) {
 
       if (i.GetInstructionKeyword() == kBra) {
         ptx.AddImportantInstruction(i);
+        ptx.AddBinaryBranch(i);
       } else if (i.GetInstructionKeyword() == kRet) {
         ptx.AddImportantInstruction(i);
       }
