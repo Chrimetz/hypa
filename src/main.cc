@@ -61,6 +61,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
   output += "\"" + std::to_string(pp.GetCTACount()) + "\";";
   output += "\"" + std::to_string(pp.threads_) + "\";";
   output += "\"" + std::to_string(pp.GetInstructionsAllThreads()) + "\"";
+  output += ";\"" + std::to_string(pp.GetBinaryBranch() + pp.GetCTACount()) + "\"";
 
   auto end_static = std::chrono::high_resolution_clock::now();
   auto duration_static = duration_cast<std::chrono::milliseconds>(end_static - start_static);
@@ -81,8 +82,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
       result.fp_ic += c.fp_ic;
       result.exec_ic += c.exec_ic;
       result.divergent_branches += c.divergent_branches;
-      result.branch_effiency += c.branch_effiency;    
-      result.binaryBranch = c.binaryBranch;
+      result.branch_effiency += c.branch_effiency;          
       for (const auto &i : c.db_list) {
         result.db_list.push_back(i);
       }
@@ -92,8 +92,7 @@ void write_to_csv(const std::string &filename, PtxProgram &pp, auto &start_stati
     output += ";\"" + std::to_string(result.exec_ic) + "\"";
     output += ";\"" + std::to_string((static_cast<float>(result.exec_ic) / static_cast<float>(result.total_ic)) * 100) + "\"";
     output += ";\"" + std::to_string(result.divergent_branches) + "\"";
-    output += ";\"" + std::to_string(result.branch_effiency / i) + "\"";
-    output += ";\"" + std::to_string(result.binaryBranch + pp.GetCTACount()) + "\"";
+    output += ";\"" + std::to_string(result.branch_effiency / i) + "\"";    
     output += ";\"";
     // for (const auto &i : result.db_list) {
     //   output += std::to_string(i);
@@ -195,7 +194,7 @@ int main(int argc, char *argv[]) {
     if (Options::csv) {
       if (!Options::static_mode) {
         Logger::Print(
-            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"Dynamic Instruction Count\";\"FP Instructions\";\"Executed Instructions\";\"(Executed instructions/Dynamic Instruction Count)*100\";\"Divergent Branches\";\"Divergent Branches for each Part\";\"Branch Efficiency\";\"McCabe\";\"Duration (msec)\"\n");
+            "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\"McCabe\";\"Dynamic Instruction Count\";\"FP Instructions\";\"Executed Instructions\";\"(Executed instructions/Dynamic Instruction Count)*100\";\"Divergent Branches\";\"Divergent Branches for each Part\";\"Branch Efficiency\";\"Duration (msec)\"\n");
       } else {
         Logger::Print(
             "\"Filename\";\"Ptx Version\";\"Ptx Target\";\"Ptx Adress Size\";\"File Instructions\";\"CTAs\";\"Thread Count\";\"Static Instructions\";\n");

@@ -23,6 +23,7 @@ class PtxProgram {
   std::vector<PtxPart> parts_;
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
+  unsigned int NumberBinaryBranch;
 
   void AddInstruction(PtxInstruction &i);
   void InitializeNewPart(unsigned int x, unsigned int y, unsigned int z);
@@ -38,7 +39,8 @@ class PtxProgram {
   void AddInstructionEdge(PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
-  void AddBinaryBranch(const PtxInstruction &i);
+  void AddBinaryBranch();
+  unsigned int GetBinaryBranch() const;
   size_t GetNumberOfInstructionsToExecute() const;
 };
 

@@ -55,6 +55,10 @@ unsigned int PtxProgram::GetCTACount() const {
   return parts_.size();
 }
 
+unsigned int PtxProgram::GetBinaryBranch() const {
+  return NumberBinaryBranch;
+}
+
 void PtxProgram::AddRegister(const std::string &name, Type type, RegisterState state) {
   if (global_definitions_) {
     boost::smatch mname;
@@ -117,8 +121,8 @@ void PtxProgram::AddImportantInstruction(const PtxInstruction &i) {
   parts_[parts_.size() - 1].AddImportantInstruction(i);
 }
 
-void PtxProgram::AddBinaryBranch(const PtxInstruction &i){
-  parts_[parts_.size() - 1].AddBinaryBranch(i);
+void PtxProgram::AddBinaryBranch(){
+  NumberBinaryBranch++;
 }
 
 size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
