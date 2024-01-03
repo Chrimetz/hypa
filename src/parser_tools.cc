@@ -124,7 +124,8 @@ bool HandleDirective(const std::string &line, const std::string &directive, std:
 void handle_line(const std::string &line, PtxProgram &ptx) {
   if (IsDirective(line)) {
     boost::smatch match;
-    if (HandleDirective(line, "version", ptx.version_) || HandleDirective(line, "target", ptx.target_)
+    if (HandleDirective(line, "version", ptx.version_) 
+        || HandleDirective(line, "target", ptx.target_)
         || HandleDirective(line, "address_size", ptx.address_size_)) {
       return;
     } else if (boost::regex_search(line, match, boost::regex("\\.reqntid "))) {

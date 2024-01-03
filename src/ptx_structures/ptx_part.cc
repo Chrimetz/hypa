@@ -16,6 +16,7 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
 
 void PtxPart::AddInstruction(PtxInstruction &i) {
   i.SetBlockId(currentBlock_);
+  
   if (blocks_.empty()) {
     std::pair<unsigned int, std::string> p(0, "");
     blocks_.insert({p, std::list<PtxInstruction>({i})});
@@ -279,7 +280,17 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
   return {result, execution_tracker};
 }
 
-void PtxPart::AddInstructionEdge(PtxInstruction &i) {
+/**
+ * This function searches for all predecessing instructions that write one of the
+ *   source registers (read-after-write dependency).
+ * 
+ * (Potential) problems:
+ *   1) A register might be written after the current instruction and the control may
+ *      jump back due to a conditional branch.
+ *   2) AFAIS there is a write-write-read problem since the instruction graph adds a
+ *      dependency from i to all predecessing write instructions.
+ */
+void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
 
   for (const auto &s : src) {
