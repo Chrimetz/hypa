@@ -22,6 +22,7 @@ class PtxPart {
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
+  std::set<std::map<unsigned int, std::set<unsigned int>>> KILL;
   void ReachingDefinitionAnalysis();
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);

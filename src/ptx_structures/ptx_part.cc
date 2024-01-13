@@ -119,11 +119,14 @@ Graphs.
 */
 void PtxPart::ReachingDefinitionAnalysis(){
   
+  std::map<unsigned int, std::set<unsigned int>> GEN;
+  std::map<unsigned int, std::set<unsigned int>> KILL;
+
   std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportant();
   for (PtxInstruction node : ins){
     std::cout << "RDA " << node.GetInstructionName();
+    GEN.insert({node.GetId(), {1,2,3}});
   }
-
 }
 
 std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(unsigned int tid) {
@@ -306,19 +309,30 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
  */
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
+  //std::map<unsigned int, std::set<unsigned int>> local_KILL;
+
+  PtxPart::ReachingDefinitionAnalysis();
 
   for (const auto &s : src) {
-    bool breakLoop = false;
+    //bool breakLoop = false;
     for (auto &block : std::ranges::reverse_view(blocks_)) {
+      std::set<unsigned int> writeList;
+      writeList.insert(i.GetId());
       for (auto instrIt = block.second.rbegin(); instrIt != block.second.rend(); ++instrIt) {
         if (s == instrIt->GetDstRegister()) {
           //i.AddParent(*instrIt);
+          writeList.insert(instrIt->GetId());          
           instructionGraph_.AddEdge(*instrIt, i);
         }
       }
+      std::map<unsigned int, std::set<unsigned int>> killMap;
+      killMap[i.GetId()] = writeList;
+      KILL.insert(killMap);
+      
+      int blubb = 0;
+      }
     }
   }
-}
 
 void PtxPart::AddRegisterEdge(const PtxInstruction &i) {
   if (i.GetInstructionKeyword() != kBra && i.GetInstructionKeyword() != kRet) {
