@@ -14,15 +14,15 @@ class PtxPart {
   uint32_t ctaid_x;
   unsigned int currentBlock_ = 0;
   std::pair<InstructionCounts, std::list<unsigned int>> ExecuteOneThread(unsigned int tid);
+  Graph<std::string> registerGraph_;
+  Graph<PtxInstruction> instructionGraph_;
  public:
   unsigned int threads_;
   std::map<std::pair<unsigned int, std::string>, std::list<PtxInstruction>> blocks_;
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
-
-  Graph<std::string> registerGraph_;
-  Graph<PtxInstruction> instructionGraph_;
+  void ReachingDefinitionAnalysis();
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
@@ -33,7 +33,7 @@ class PtxPart {
   void ExportInstructionGraphs(std::string filename);
   InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
-  void AddInstructionEdge(PtxInstruction &i);
+  void AddInstructionEdge(const PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch(const PtxInstruction &i);

@@ -2,9 +2,6 @@
 
 #include <iostream>
 #include <boost/regex.hpp>
-#include <list>
-
-using namespace std;
 
 void PtxProgram::AddInstruction(PtxInstruction &i) {
   ++instructions_;
@@ -128,22 +125,7 @@ void PtxProgram::AddBinaryBranch(){
   NumberBinaryBranch++;
 }
 
-/*
-This function shall generate the GEN and KILL list for the
-Reaching Definition Analysis to avoid issues and wrong Controll Flow
-Graphs.
-*/
-void PtxProgram::ReachingDefinitionAnalysis(){
-  list<int> GEN;
-  list<int> KILL;
-  
-  for (size_t i = 0; i < parts_.size(); i++) {
-    std::set<PtxInstruction> ins = parts_[i].instructionGraph_.GetAncestorsOfImportant();
-    for (PtxInstruction node : ins){
-      std::cout << "RDA " << node.GetInstructionName();
-    }
-  }
-}
+
 
 size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
   size_t count = 0;

@@ -112,6 +112,20 @@ InstructionCounts PtxPart::Execute() {
   return result;
 }
 
+/*
+This function shall generate the GEN and KILL list for the
+Reaching Definition Analysis to avoid issues and wrong Controll Flow
+Graphs.
+*/
+void PtxPart::ReachingDefinitionAnalysis(){
+  
+  std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportant();
+  for (PtxInstruction node : ins){
+    std::cout << "RDA " << node.GetInstructionName();
+  }
+
+}
+
 std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(unsigned int tid) {
   if (Options::verbose) {
     Logger::Log("Starting Thread: " + std::to_string(tid) + "\n", "DEBUG");
