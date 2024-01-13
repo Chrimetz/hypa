@@ -56,4 +56,3 @@ class PtxInstruction : public Parents<PtxInstruction> {
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_INSTRUCTION_H_
-
