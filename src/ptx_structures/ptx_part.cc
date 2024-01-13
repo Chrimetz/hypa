@@ -309,7 +309,9 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
  */
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
-  //std::map<unsigned int, std::set<unsigned int>> local_KILL;
+  std::map<unsigned int, std::set<unsigned int>> genMap;
+  genMap[i.GetId()] = {i.GetId()};
+  GEN.insert(genMap);
 
   PtxPart::ReachingDefinitionAnalysis();
 
