@@ -41,6 +41,7 @@ class PtxProgram {
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch();
   unsigned int GetBinaryBranch() const;
+  void ReachingDefinitionAnalysis();
   size_t GetNumberOfInstructionsToExecute() const;
 };
 

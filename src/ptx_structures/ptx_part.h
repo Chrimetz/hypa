@@ -13,8 +13,6 @@
 class PtxPart {
   uint32_t ctaid_x;
   unsigned int currentBlock_ = 0;
-  Graph<std::string> registerGraph_;
-  Graph<PtxInstruction> instructionGraph_;
   std::pair<InstructionCounts, std::list<unsigned int>> ExecuteOneThread(unsigned int tid);
  public:
   unsigned int threads_;
@@ -22,6 +20,9 @@ class PtxPart {
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
+
+  Graph<std::string> registerGraph_;
+  Graph<PtxInstruction> instructionGraph_;
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
