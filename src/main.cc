@@ -134,7 +134,10 @@ void handle_filename(const std::string &filename) {
 
   ptx_file.close();
 
-  if (Options::graphs) {
+  pp.calculateDependencies();
+
+
+    if (Options::graphs) {
     std::string graph_path("graphs/");
 
     size_t pos = filename.find_last_of('/');

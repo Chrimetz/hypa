@@ -4,11 +4,12 @@
 #include <list>
 #include <map>
 
-#include "ptx_instruction.h"
-#include "data_structures/type.h"
-#include "data_structures/register_state.h"
 #include "data_structures/graph.h"
 #include "data_structures/instruction_counts.h"
+#include "data_structures/ptx_register.h"
+#include "data_structures/register_state.h"
+#include "data_structures/type.h"
+#include "ptx_instruction.h"
 
 class PtxPart {
   uint32_t ctaid_x;
@@ -22,9 +23,12 @@ class PtxPart {
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
-  std::set<std::map<unsigned int, std::set<unsigned int>>> KILL;
-  std::set<std::map<unsigned int, std::set<unsigned int>>> GEN;
-  void ReachingDefinitionAnalysis();
+  std::map<unsigned int, std::set<unsigned int>> KILL;
+  std::map<unsigned int, std::set<unsigned int>> GEN;
+
+
+
+  std::vector<PtxInstruction> instructions;
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
@@ -39,6 +43,10 @@ class PtxPart {
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch(const PtxInstruction &i);
+
+    void ReachingDefinitionAnalysis();
+private:
+    void populateWriteMap(std::map<std::string, std::set<unsigned int>> &writeMap);
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PART_H_

@@ -137,3 +137,8 @@ size_t PtxProgram::GetNumberOfInstructionsToExecute() const {
   return count;
 }
 
+void PtxProgram::calculateDependencies() {
+    for(auto &part : parts_) {
+        part.ReachingDefinitionAnalysis();
+    }
+}

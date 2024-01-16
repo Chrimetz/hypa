@@ -28,6 +28,8 @@ class Graph {
   std::set<T> GetAncestorsOfImportant() const;
   std::set<T> GetAncestorsOfImportantFast(std::set<T> &id_set);
   std::set<T> GetImportant() const;
+
+  std::set<T> GetNodes() const;
 };
 
 template<typename T>
@@ -140,6 +142,22 @@ void Graph<T>::ExportDotFile(const std::string &filename) const {
     std::cerr << "Cannot write to file: " << filename << ".filtered.dot" << "\n";
   }
 }
+
+template<typename T>
+std::set<T> Graph<T>::GetNodes() const {
+    std::set<T> result{};
+
+    for(const auto &entry : adjList_) {
+        result.insert(entry.first);
+    }
+
+    for(const auto &entry : decList_) {
+        result.insert(entry.first);
+    }
+
+    return result;
+}
+
 
 template<typename T>
 void Graph<T>::PrintRawGraph() const {

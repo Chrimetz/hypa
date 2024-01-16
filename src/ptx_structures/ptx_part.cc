@@ -1,13 +1,14 @@
 #include "ptx_part.h"
-#include "data_structures/ptx_register.h"
 #include "iss/iss.h"
 #include "data_structures/options.h"
 #include "logger.h"
 #include "data_structures/string_helpers.h"
 
+#include <algorithm>
 #include <ranges>
 #include <boost/regex.hpp>
 #include <iostream>
+#include <stack>
 
 PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z) {
   threads_ = x * y * z;
@@ -16,7 +17,8 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
 
 void PtxPart::AddInstruction(PtxInstruction &i) {
   i.SetBlockId(currentBlock_);
-  
+  instructions.insert(instructions.end(), i);
+
   if (blocks_.empty()) {
     std::pair<unsigned int, std::string> p(0, "");
     blocks_.insert({p, std::list<PtxInstruction>({i})});
@@ -112,21 +114,145 @@ InstructionCounts PtxPart::Execute() {
   return result;
 }
 
+/**
+ * Scan over all instructions and determine which register is written and append it to the
+ *   map. This can later be used to calculate the KILL set.
+ */
+void PtxPart::populateWriteMap(std::map<std::string, std::set<unsigned int>> &writeMap) {
+    for(const std::string& name : registerGraph_.GetNodes()) {
+        writeMap[name] = {};
+    }
+
+    for(const PtxInstruction &node : instructionGraph_.GetNodes()) {
+        std::string registerName = node.GetDstRegister();
+
+        // no register written
+        if(registerName.empty()) {
+            continue;
+        }
+
+        writeMap[registerName].insert(node.GetId());
+    }
+}
+
 /*
 This function shall generate the GEN and KILL list for the
 Reaching Definition Analysis to avoid issues and wrong Controll Flow
 Graphs.
 */
 void PtxPart::ReachingDefinitionAnalysis(){
-  
-  std::map<unsigned int, std::set<unsigned int>> GEN;
-  std::map<unsigned int, std::set<unsigned int>> KILL;
-
-  std::set<PtxInstruction> ins = instructionGraph_.GetAncestorsOfImportant();
-  for (PtxInstruction node : ins){
-    std::cout << "RDA " << node.GetInstructionName();
-    GEN.insert({node.GetId(), {1,2,3}});
+  std::set<unsigned int> allInstructionSet{};
+  for(const auto &inst : instructions) {
+      allInstructionSet.insert(inst.GetId());
   }
+
+  // First build information on generated variables. The map will tell us
+  //   which register is generated in which instruction.
+  std::map<std::string, std::set<unsigned int>> writeMap{};
+  populateWriteMap(writeMap);
+
+    /*
+    std::cout << "Write map " << std::endl;
+    for(const auto& entry : writeMap) {
+        std::cout << entry.first << " -> ";
+
+        for(auto line : entry.second) {
+            std::cout << line << ", ";
+        }
+
+        std::cout << std::endl;
+    }
+    */
+
+  // populate GEN and KILL set
+  for (const PtxInstruction &node : instructions) {
+      std::string dst = node.GetDstRegister();
+
+      // populate GEN set
+      if(dst.empty()) {
+          // no register is written, we generate the empty set
+          GEN[node.GetId()] = {};
+      } else {
+          // we generate the instruction itself
+          GEN[node.GetId()] = {node.GetId()};
+      }
+
+      if(dst.empty()) {
+          // there is no destination register
+
+          if(node.GetInstructionKeyword() == InstructionKeyword::kRet) {
+              // this is a return statement -> KILL everything
+              KILL[node.GetId()] = allInstructionSet;
+          } else {
+              // no write and no return. -> KILL nothing
+              KILL[node.GetId()] = {};
+          }
+      } else {
+          // add all statements (including self) that writes dst
+          KILL[node.GetId()] = writeMap[dst];
+      }
+   }
+/*
+  std::cout << "GEN map " << std::endl;
+  for(const auto& entry : GEN) {
+      std::cout << entry.first << " -> ";
+
+      for(auto line : entry.second) {
+          std::cout << line << ", ";
+      }
+
+      std::cout << std::endl;
+  }
+    std::cout << std::endl;
+    std::cout << std::endl;
+
+    std::cout << "KILL map " << std::endl;
+    for(const auto& entry : KILL) {
+        std::cout << entry.first << " -> ";
+
+        for(auto line : entry.second) {
+            std::cout << line << ", ";
+        }
+
+        std::cout << std::endl;
+    }
+    */
+
+   // start the fixpoint iteration
+   std::map<unsigned int, std::set<unsigned int>> OUT{};
+   for (const PtxInstruction &node : instructions) {
+     OUT[node.GetId()] = {};
+   }
+
+   std::set<unsigned int> working{};
+   for(int i = 0; i < instructions.size(); ++i) {
+       working.insert(i);
+   }
+
+   while(!working.empty()) {
+       unsigned int index = working.extract(working.begin()).value();
+
+       std::set<unsigned int> IN{};
+
+       for(auto &node : instructionGraph_.GetAncestorsOfImportant()) { // this line is so wrong !!! We need node->predecessors()
+           IN.merge(OUT[node.GetId()]);
+       }
+
+       auto old = OUT[index];
+       auto kill = KILL[index];
+
+       std::set<unsigned int> result{};
+
+       std::set_difference(IN.begin(), IN.end(), kill.begin(), kill.end(), std::inserter(result, result.begin()));
+       result.merge(GEN[index]);
+
+       OUT[index] = result;
+       if(result != old) {
+           for(auto &node : instructionGraph_.GetAncestorsOfImportant()) {// this line is so wrong !!! We need node->successors()
+               working.insert(node.GetId());
+           }
+       }
+   }
 }
 
 std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(unsigned int tid) {
@@ -309,11 +435,9 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
  */
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
-  std::map<unsigned int, std::set<unsigned int>> genMap;
-  genMap[i.GetId()] = {i.GetId()};
-  GEN.insert(genMap);
-
-  PtxPart::ReachingDefinitionAnalysis();
+  //std::map<unsigned int, std::set<unsigned int>> genMap;
+  //genMap[i.GetId()] = {i.GetId()};
+  //GEN.insert(genMap);
 
   for (const auto &s : src) {
     //bool breakLoop = false;
@@ -327,11 +451,9 @@ void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
           instructionGraph_.AddEdge(*instrIt, i);
         }
       }
-      std::map<unsigned int, std::set<unsigned int>> killMap;
-      killMap[i.GetId()] = writeList;
-      KILL.insert(killMap);
-      
-      int blubb = 0;
+      //std::map<unsigned int, std::set<unsigned int>> killMap;
+      //killMap[i.GetId()] = writeList;
+      //KILL.insert(killMap);
       }
     }
   }
