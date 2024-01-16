@@ -16,25 +16,30 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
 }
 
 void PtxPart::AddInstruction(PtxInstruction &i) {
-    std::cout << "Adding instruction " << i << std::endl;
+    // std::cout << "Adding instruction " << i.GetId() << ": '" << i << "'" <<std::endl;
     i.SetBlockId(currentBlock_);
 
+    // insert into list of existing instructions
+    idToIndex[i.GetId()] = instructions.size();
+    instructions.insert(instructions.end(), i);
+
     if(!instructions.empty()) {
+        const PtxInstruction &previous = instructions[instructions.size() - 1];
+
         const unsigned int currentInstructionId = i.GetId();
-        const unsigned int previousInstructionId = instructions[instructions.size() - 1].GetId();
 
-        const bool isPreviousBranch = instructions[instructions.size() - 1].GetInstructionKeyword() == InstructionKeyword::kBra;
-        const bool isPreviousReturn = instructions[instructions.size() - 1].GetInstructionKeyword() == InstructionKeyword::kRet;
+        const unsigned int previousInstructionId = previous.GetId();
 
-        if(!isPreviousBranch && !isPreviousReturn) { // REMARK: currently we only have non-branching "bra"
+        const bool isPreviousUnconditionalBranch = previous.GetInstructionKeyword() == InstructionKeyword::kBra && previous.GetInstructionName() == "bra.uni";
+        const bool isPreviousReturn = previous.GetInstructionKeyword() == InstructionKeyword::kRet;
+
+        if(!isPreviousUnconditionalBranch && !isPreviousReturn) { // REMARK: currently we only have non-branching "bra"
             // add instruction to cfg
             cfg.AddEdge(previousInstructionId, currentInstructionId);
-            std::cout << "  edge " << previousInstructionId << " --> " << currentInstructionId << std::endl;
+//            std::cout << "  edge " << previousInstructionId << " --> " << currentInstructionId << std::endl;
         }
   }
 
-  // create list of all existing instructions
-  instructions.insert(instructions.end(), i);
 
   if (blocks_.empty()) {
     std::pair<unsigned int, std::string> p(0, "");
@@ -144,7 +149,7 @@ void PtxPart::populateWriteMap(std::map<std::string, std::set<unsigned int>> &wr
         writeMap[name] = {};
     }
 
-    for(const PtxInstruction &node : instructionGraph_.GetNodes()) {
+    for(const PtxInstruction &node : instructions) {
         std::string registerName = node.GetDstRegister();
 
         // no register written
@@ -237,43 +242,83 @@ void PtxPart::ReachingDefinitionAnalysis(){
 
         std::cout << std::endl;
     }
-    */
-
+*/
    // start the fixpoint iteration
    std::map<unsigned int, std::set<unsigned int>> OUT{};
    for (const PtxInstruction &node : instructions) {
-     OUT[node.GetId()] = {};
+     OUT[node.GetId()] = GEN[node.GetId()];
    }
 
    std::set<unsigned int> working{};
-   for(int i = 0; i < instructions.size(); ++i) {
-       working.insert(i);
+   for(const auto &inst : instructions) {
+       working.insert(inst.GetId());
    }
 
    while(!working.empty()) {
-       unsigned int index = working.extract(working.begin()).value();
+       unsigned int currentid = working.extract(working.begin()).value();
+       const PtxInstruction &current = instructions[idToIndex[currentid]];
 
-       std::set<unsigned int> IN{};
+       std::set<unsigned int> IN;
 
-       for(auto &node : instructionGraph_.GetAncestorsOfImportant()) { // this line is so wrong !!! We need node->predecessors()
-           IN.merge(OUT[node.GetId()]);
+       for(auto &node : cfg.GetPredecessors(current.GetId())) {
+           for(const auto &pre : OUT[node]) {
+               IN.insert(pre);
+           }
        }
 
-       auto old = OUT[index];
-       auto kill = KILL[index];
+       auto old = OUT[currentid];
+       auto kill = KILL[currentid];
 
-       std::set<unsigned int> result{};
+       std::set<unsigned int> result;
 
        std::set_difference(IN.begin(), IN.end(), kill.begin(), kill.end(), std::inserter(result, result.begin()));
-       result.merge(GEN[index]);
+       for(const auto &gen : GEN[currentid]) {
+         result.insert(gen);
+       }
 
-       OUT[index] = result;
+       OUT[currentid] = result;
        if(result != old) {
-           for(auto &node : instructionGraph_.GetAncestorsOfImportant()) {// this line is so wrong !!! We need node->successors()
-               working.insert(node.GetId());
+           for(auto &node : cfg.GetSuccessors(currentid)) {
+               working.insert(node);
            }
        }
    }
+/*
+   std::cout << "OUT:" << std::endl;
+   for(const auto &entry : OUT) {
+       std::cout << entry.first << " --> ";
+
+       for(const auto &value : entry.second) {
+           std::cout << value << ", ";
+       }
+
+       std::cout << std::endl;
+   }
+*/
+   // build assignment graph
+    for (const PtxInstruction &node : instructions) {
+        for(const auto &source : node.GetSrcRegister()) {
+            registerGraph_.AddEdge(PtxInstruction::ExtractReg(source), PtxInstruction::ExtractReg(node.GetDstRegister()));
+        }
+
+        // build in set of node
+        std::set<unsigned int> IN;
+        for(auto &node : cfg.GetPredecessors(node.GetId())) {
+            for(const auto &pre : OUT[node]) {
+                IN.insert(pre);
+            }
+        }
+
+        for(const auto &source : node.GetSrcRegister()) {
+            for(const auto &writeInstruction : writeMap[source]) {
+                if(!IN.contains(writeInstruction)) {
+                    continue;
+                }
+
+                instructionGraph_.AddEdge(instructions[idToIndex[writeInstruction]], node);
+            }
+        }
+    }
 }
 
 std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(unsigned int tid) {
@@ -498,8 +543,15 @@ size_t PtxPart::GetNumberOfInstructionsToExecute() const {
 void PtxPart::completeCFG() {
     for(const auto &source : instructions) {
         if (source.GetInstructionKeyword() == InstructionKeyword::kBra) {
-            assert(source.GetArgs().size() == 2);
-            assert(source.GetArgs()[0] == "bra.uni");
+            // add branch edge
+            if(source.GetArgs()[0] != "bra.uni" && source.GetArgs()[0] != "bra") {
+                std::cerr << "Arguments:" << std::endl;
+                for(const auto &arg : source.GetArgs()) {
+                    std::cerr << "   " << arg <<  std::endl;
+                }
+
+                assert(source.GetArgs()[0] == "bra.uni" || source.GetArgs()[0] == "bra");
+            }
 
             std::string labelName = source.GetArgs()[1];
 
@@ -507,9 +559,17 @@ void PtxPart::completeCFG() {
                 if (entry.first.second == labelName) {
                     const auto &target = *entry.second.begin();
                     cfg.AddEdge(source.GetId(), target.GetId());
-                    std::cout << "  branch " << source.GetId() << " --> " << target.GetId() << std::endl;
                 }
             }
+        }
+
+        if(source.GetInstructionKeyword() == kRet
+           || (source.GetInstructionKeyword() == kBra && source.GetInstructionName() == "bra.uni")) {
+            continue;
+        }
+
+        for (const auto &src : source.GetSrcRegister()) {
+            registerGraph_.AddEdge(PtxInstruction::ExtractReg(src), PtxInstruction::ExtractReg(source.GetDstRegister()));
         }
     }
 }

@@ -197,10 +197,10 @@ void handle_line(const std::string &line, PtxProgram &ptx) {
       //      ptx.AddRegisterEdge(i);
 
       if (i.GetInstructionKeyword() == kBra) {
-//        ptx.AddImportantInstruction(i);
-//        ptx.AddBinaryBranch();
+        ptx.AddImportantInstruction(i);
+        ptx.AddBinaryBranch();
       } else if (i.GetInstructionKeyword() == kRet) {
-//        ptx.AddImportantInstruction(i);
+        ptx.AddImportantInstruction(i);
       }
     } else {
       // std::cout << "Instruction not found: " << line << std::endl;

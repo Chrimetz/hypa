@@ -30,6 +30,9 @@ class Graph {
   std::set<T> GetImportant() const;
 
   std::set<T> GetNodes() const;
+
+  std::set<T> &GetPredecessors(const T &value);
+  std::set<T> &GetSuccessors(const T &value);
 };
 
 template<typename T>
@@ -40,6 +43,17 @@ void Graph<T>::AddEdge(const T &src, const T &dst) {
   adjList_[src].insert(dst);
   decList_[dst].insert(src);
 }
+
+template<typename T>
+std::set<T> &Graph<T>::GetPredecessors(const T &value) {
+    return decList_[value];
+}
+
+template<typename T>
+std::set<T> &Graph<T>::GetSuccessors(const T &value) {
+    return adjList_[value];
+}
+
 
 template<typename T>
 void Graph<T>::AddImportant(const T &s) {

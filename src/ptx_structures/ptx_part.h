@@ -31,6 +31,7 @@ class PtxPart {
 
 
   std::vector<PtxInstruction> instructions;
+  std::map<unsigned int, unsigned int> idToIndex;
 
   PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z);
   void InitializeNewBlock(const std::string &name);
