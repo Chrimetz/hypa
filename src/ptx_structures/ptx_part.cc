@@ -24,7 +24,7 @@ void PtxPart::AddInstruction(PtxInstruction &i) {
     instructions.insert(instructions.end(), i);
 
     if(!instructions.empty()) {
-        const PtxInstruction &previous = instructions[instructions.size() - 1];
+        const PtxInstruction &previous = instructions[instructions.size() - 2];
 
         const unsigned int currentInstructionId = i.GetId();
 
@@ -254,15 +254,16 @@ void PtxPart::ReachingDefinitionAnalysis(){
        working.insert(inst.GetId());
    }
 
+
+//   std::cout << "Fix-point iteration" << std::endl;
    while(!working.empty()) {
        unsigned int currentid = working.extract(working.begin()).value();
        const PtxInstruction &current = instructions[idToIndex[currentid]];
 
        std::set<unsigned int> IN;
-
-       for(auto &node : cfg.GetPredecessors(current.GetId())) {
-           for(const auto &pre : OUT[node]) {
-               IN.insert(pre);
+       for(auto &node : cfg.GetPredecessors(currentid)) {
+           for(const auto &predOutId: OUT[node]) {
+               IN.insert(predOutId);
            }
        }
 
@@ -270,10 +271,9 @@ void PtxPart::ReachingDefinitionAnalysis(){
        auto kill = KILL[currentid];
 
        std::set<unsigned int> result;
-
        std::set_difference(IN.begin(), IN.end(), kill.begin(), kill.end(), std::inserter(result, result.begin()));
-       for(const auto &gen : GEN[currentid]) {
-         result.insert(gen);
+       for(const auto &genId : GEN[currentid]) {
+           result.insert(genId);
        }
 
        OUT[currentid] = result;
@@ -283,39 +283,34 @@ void PtxPart::ReachingDefinitionAnalysis(){
            }
        }
    }
-/*
-   std::cout << "OUT:" << std::endl;
-   for(const auto &entry : OUT) {
-       std::cout << entry.first << " --> ";
 
-       for(const auto &value : entry.second) {
-           std::cout << value << ", ";
-       }
 
-       std::cout << std::endl;
-   }
-*/
    // build assignment graph
     for (const PtxInstruction &node : instructions) {
-        for(const auto &source : node.GetSrcRegister()) {
-            registerGraph_.AddEdge(PtxInstruction::ExtractReg(source), PtxInstruction::ExtractReg(node.GetDstRegister()));
-        }
-
-        // build in set of node
-        std::set<unsigned int> IN;
-        for(auto &node : cfg.GetPredecessors(node.GetId())) {
-            for(const auto &pre : OUT[node]) {
-                IN.insert(pre);
+        // add inter-instruction edges
+        if(node.GetInstructionKeyword() != kRet && node.GetInstructionKeyword() != kBra) {
+            for (const auto &src : node.GetSrcRegister()) {
+                registerGraph_.AddEdge(PtxInstruction::ExtractReg(src), PtxInstruction::ExtractReg(node.GetDstRegister()));
             }
         }
 
+
+        // build in set of node
+        std::set<unsigned int> IN;
+        for(auto &predId : cfg.GetPredecessors(node.GetId())) {
+            for(const auto &predOutId : OUT[predId]) {
+                IN.insert(predOutId);
+            }
+        }
+
+        // add intra-instruction edges
         for(const auto &source : node.GetSrcRegister()) {
-            for(const auto &writeInstruction : writeMap[source]) {
-                if(!IN.contains(writeInstruction)) {
+            for(const auto &writeInstructionId : writeMap[source]) {
+                if(!IN.contains(writeInstructionId)) {
                     continue;
                 }
 
-                instructionGraph_.AddEdge(instructions[idToIndex[writeInstruction]], node);
+                instructionGraph_.AddEdge(instructions[idToIndex[writeInstructionId]], node);
             }
         }
     }
@@ -515,14 +510,6 @@ void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
     }
   }
 
-void PtxPart::AddRegisterEdge(const PtxInstruction &i) {
-  if (i.GetInstructionKeyword() != kBra && i.GetInstructionKeyword() != kRet) {
-    for (const auto &src : i.GetSrcRegister()) {
-      registerGraph_.AddEdge(PtxInstruction::ExtractReg(src), PtxInstruction::ExtractReg(i.GetDstRegister()));
-    }
-  }
-}
-
 void PtxPart::AddImportantInstruction(const PtxInstruction &i) {
   instructionGraph_.AddImportant(i);
   if (i.HasGuard() && !i.GetGuardRegister().empty()) {
@@ -541,35 +528,26 @@ size_t PtxPart::GetNumberOfInstructionsToExecute() const {
 }
 
 void PtxPart::completeCFG() {
-    for(const auto &source : instructions) {
-        if (source.GetInstructionKeyword() == InstructionKeyword::kBra) {
+    for(const auto &sourceInstruction : instructions) {
+        if (sourceInstruction.GetInstructionKeyword() == InstructionKeyword::kBra) {
             // add branch edge
-            if(source.GetArgs()[0] != "bra.uni" && source.GetArgs()[0] != "bra") {
+            if(sourceInstruction.GetArgs()[0] != "bra.uni" && sourceInstruction.GetArgs()[0] != "bra") {
                 std::cerr << "Arguments:" << std::endl;
-                for(const auto &arg : source.GetArgs()) {
+                for(const auto &arg : sourceInstruction.GetArgs()) {
                     std::cerr << "   " << arg <<  std::endl;
                 }
 
-                assert(source.GetArgs()[0] == "bra.uni" || source.GetArgs()[0] == "bra");
+                assert(sourceInstruction.GetArgs()[0] == "bra.uni" || sourceInstruction.GetArgs()[0] == "bra");
             }
 
-            std::string labelName = source.GetArgs()[1];
+            std::string labelName = sourceInstruction.GetArgs()[1];
 
             for (const auto &entry: blocks_) {
                 if (entry.first.second == labelName) {
                     const auto &target = *entry.second.begin();
-                    cfg.AddEdge(source.GetId(), target.GetId());
+                    cfg.AddEdge(sourceInstruction.GetId(), target.GetId());
                 }
             }
-        }
-
-        if(source.GetInstructionKeyword() == kRet
-           || (source.GetInstructionKeyword() == kBra && source.GetInstructionName() == "bra.uni")) {
-            continue;
-        }
-
-        for (const auto &src : source.GetSrcRegister()) {
-            registerGraph_.AddEdge(PtxInstruction::ExtractReg(src), PtxInstruction::ExtractReg(source.GetDstRegister()));
         }
     }
 }

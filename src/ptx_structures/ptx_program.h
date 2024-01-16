@@ -37,7 +37,6 @@ class PtxProgram {
   void SetGlobalDefinitions(bool state);
   unsigned int GetNewInstructionId();
   void AddInstructionEdge(PtxInstruction &i);
-  void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch();
   unsigned int GetBinaryBranch() const;

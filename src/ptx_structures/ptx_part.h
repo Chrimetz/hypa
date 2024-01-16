@@ -46,7 +46,6 @@ class PtxPart {
   InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
   void AddInstructionEdge(const PtxInstruction &i);
-  void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch(const PtxInstruction &i);
 

@@ -137,8 +137,7 @@ void handle_filename(const std::string &filename) {
   pp.completeCFGs();
   pp.calculateDependencies();
 
-
-    if (Options::graphs) {
+  if (Options::graphs) {
     std::string graph_path("graphs/");
 
     size_t pos = filename.find_last_of('/');

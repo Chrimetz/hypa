@@ -114,10 +114,6 @@ void PtxProgram::AddInstructionEdge(PtxInstruction &i) {
   parts_[parts_.size() - 1].AddInstructionEdge(i);
 }
 
-void PtxProgram::AddRegisterEdge(const PtxInstruction &i) {
-  parts_[parts_.size() - 1].AddRegisterEdge(i);
-}
-
 void PtxProgram::AddImportantInstruction(const PtxInstruction &i) {
   parts_[parts_.size() - 1].AddImportantInstruction(i);
 }

@@ -191,11 +191,6 @@ void handle_line(const std::string &line, PtxProgram &ptx) {
       PtxInstruction i(ptx.GetNewInstructionId(), line, m[0]);
       ptx.AddInstruction(i);
 
-      // This one is broken and has to be moved
-      // ptx.AddInstructionEdge(i);
-      // This adds a local flow edge from src to tgt registers
-      //      ptx.AddRegisterEdge(i);
-
       if (i.GetInstructionKeyword() == kBra) {
         ptx.AddImportantInstruction(i);
         ptx.AddBinaryBranch();
