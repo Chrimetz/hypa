@@ -16,7 +16,24 @@ PtxPart::PtxPart(unsigned int id, unsigned int x, unsigned int y, unsigned int z
 }
 
 void PtxPart::AddInstruction(PtxInstruction &i) {
-  i.SetBlockId(currentBlock_);
+    std::cout << "Adding instruction " << i << std::endl;
+    i.SetBlockId(currentBlock_);
+
+    if(!instructions.empty()) {
+        const unsigned int currentInstructionId = i.GetId();
+        const unsigned int previousInstructionId = instructions[instructions.size() - 1].GetId();
+
+        const bool isPreviousBranch = instructions[instructions.size() - 1].GetInstructionKeyword() == InstructionKeyword::kBra;
+        const bool isPreviousReturn = instructions[instructions.size() - 1].GetInstructionKeyword() == InstructionKeyword::kRet;
+
+        if(!isPreviousBranch && !isPreviousReturn) { // REMARK: currently we only have non-branching "bra"
+            // add instruction to cfg
+            cfg.AddEdge(previousInstructionId, currentInstructionId);
+            std::cout << "  edge " << previousInstructionId << " --> " << currentInstructionId << std::endl;
+        }
+  }
+
+  // create list of all existing instructions
   instructions.insert(instructions.end(), i);
 
   if (blocks_.empty()) {
@@ -76,8 +93,12 @@ unsigned int PtxPart::GetNumberRegisters(const RegisterState &rs) const {
   return count;
 }
 
+void PtxPart::ExportCFG(std::string filename) {
+    cfg.ExportDotFile(filename);
+}
+
 void PtxPart::ExportRegisterGraphs(std::string filename) {
-  registerGraph_.ExportDotFile(filename);
+    registerGraph_.ExportDotFile(filename);
 }
 
 void PtxPart::ExportInstructionGraphs(std::string filename) {
@@ -435,25 +456,16 @@ std::pair<InstructionCounts, std::list<unsigned int>> PtxPart::ExecuteOneThread(
  */
 void PtxPart::AddInstructionEdge(const PtxInstruction &i) {
   std::vector<std::string> src = i.GetSrcRegister();
-  //std::map<unsigned int, std::set<unsigned int>> genMap;
-  //genMap[i.GetId()] = {i.GetId()};
-  //GEN.insert(genMap);
 
   for (const auto &s : src) {
-    //bool breakLoop = false;
+    bool breakLoop = false;
     for (auto &block : std::ranges::reverse_view(blocks_)) {
-      std::set<unsigned int> writeList;
-      writeList.insert(i.GetId());
-      for (auto instrIt = block.second.rbegin(); instrIt != block.second.rend(); ++instrIt) {
-        if (s == instrIt->GetDstRegister()) {
+      for (auto & instrIt : std::ranges::reverse_view(block.second)) {
+        if (s == instrIt.GetDstRegister()) {
           //i.AddParent(*instrIt);
-          writeList.insert(instrIt->GetId());          
-          instructionGraph_.AddEdge(*instrIt, i);
+          instructionGraph_.AddEdge(instrIt, i);
         }
       }
-      //std::map<unsigned int, std::set<unsigned int>> killMap;
-      //killMap[i.GetId()] = writeList;
-      //KILL.insert(killMap);
       }
     }
   }
@@ -480,6 +492,24 @@ void PtxPart::AddBinaryBranch(const PtxInstruction &i){
 }
 
 size_t PtxPart::GetNumberOfInstructionsToExecute() const {
-  return instructionGraph_.GetAncestorsOfImportant().size();
+    return instructionGraph_.GetAncestorsOfImportant().size();
 }
 
+void PtxPart::completeCFG() {
+    for(const auto &source : instructions) {
+        if (source.GetInstructionKeyword() == InstructionKeyword::kBra) {
+            assert(source.GetArgs().size() == 2);
+            assert(source.GetArgs()[0] == "bra.uni");
+
+            std::string labelName = source.GetArgs()[1];
+
+            for (const auto &entry: blocks_) {
+                if (entry.first.second == labelName) {
+                    const auto &target = *entry.second.begin();
+                    cfg.AddEdge(source.GetId(), target.GetId());
+                    std::cout << "  branch " << source.GetId() << " --> " << target.GetId() << std::endl;
+                }
+            }
+        }
+    }
+}

@@ -23,6 +23,8 @@ class PtxPart {
   std::map<std::string, RegisterState> regState_;
   std::map<std::string, Type> regType_;
   std::map<std::string, unsigned int> regUses_;
+
+  Graph<unsigned int> cfg;
   std::map<unsigned int, std::set<unsigned int>> KILL;
   std::map<unsigned int, std::set<unsigned int>> GEN;
 
@@ -35,14 +37,20 @@ class PtxPart {
   void AddInstruction(PtxInstruction &i);
   void AddRegister(const std::string &name, Type type, RegisterState state);
   unsigned int GetNumberRegisters(const RegisterState &rs) const;
+
+  void ExportCFG(std::string filename);
   void ExportRegisterGraphs(std::string filename);
   void ExportInstructionGraphs(std::string filename);
+
   InstructionCounts Execute();
   size_t GetNumberOfInstructionsToExecute() const;
   void AddInstructionEdge(const PtxInstruction &i);
   void AddRegisterEdge(const PtxInstruction &i);
   void AddImportantInstruction(const PtxInstruction &i);
   void AddBinaryBranch(const PtxInstruction &i);
+
+
+    void completeCFG();
 
     void ReachingDefinitionAnalysis();
 private:

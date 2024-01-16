@@ -52,6 +52,8 @@ class PtxInstruction : public Parents<PtxInstruction> {
   InstructionCategory GetInstructionCategory() const;
   static std::string ExtractReg(const std::string &r);
   void AddParent(const PtxInstruction &i);
+
+  std::vector<std::string> GetArgs() const;
   std::set<PtxInstruction> GetParents();
 };
 

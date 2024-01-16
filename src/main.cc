@@ -134,6 +134,7 @@ void handle_filename(const std::string &filename) {
 
   ptx_file.close();
 
+  pp.completeCFGs();
   pp.calculateDependencies();
 
 

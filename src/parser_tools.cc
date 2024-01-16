@@ -189,15 +189,18 @@ void handle_line(const std::string &line, PtxProgram &ptx) {
 
     if (m.size() == 1) {
       PtxInstruction i(ptx.GetNewInstructionId(), line, m[0]);
-      ptx.AddInstructionEdge(i);
-      ptx.AddRegisterEdge(i);
       ptx.AddInstruction(i);
 
+      // This one is broken and has to be moved
+      // ptx.AddInstructionEdge(i);
+      // This adds a local flow edge from src to tgt registers
+      //      ptx.AddRegisterEdge(i);
+
       if (i.GetInstructionKeyword() == kBra) {
-        ptx.AddImportantInstruction(i);
-        ptx.AddBinaryBranch();
+//        ptx.AddImportantInstruction(i);
+//        ptx.AddBinaryBranch();
       } else if (i.GetInstructionKeyword() == kRet) {
-        ptx.AddImportantInstruction(i);
+//        ptx.AddImportantInstruction(i);
       }
     } else {
       // std::cout << "Instruction not found: " << line << std::endl;

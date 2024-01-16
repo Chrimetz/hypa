@@ -425,3 +425,7 @@ void PtxInstruction::AddParent(const PtxInstruction &i) {
 std::set<PtxInstruction> PtxInstruction::GetParents() {
   return parents_;
 }
+
+std::vector<std::string> PtxInstruction::GetArgs() const {
+    return args_;
+}

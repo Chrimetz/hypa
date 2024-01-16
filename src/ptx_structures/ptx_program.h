@@ -43,7 +43,8 @@ class PtxProgram {
   unsigned int GetBinaryBranch() const;
   size_t GetNumberOfInstructionsToExecute() const;
 
-  void calculateDependencies();
+    void completeCFGs();
+    void calculateDependencies();
 };
 
 #endif //PTX_ANALYSER_SRC_PTX_STRUCTURES_PTX_PROGRAM_H_

@@ -97,6 +97,7 @@ unsigned int PtxProgram::GetNumberRegisters(const RegisterState &rs) {
 void PtxProgram::ExportGraphs(std::string folder) {
   for (size_t i = 0; i < parts_.size(); i++) {
     parts_[i].ExportRegisterGraphs(folder + "/register/Part_" + std::to_string(i) + ".dot");
+    parts_[i].ExportCFG(folder + "/cfg/CFG_" + std::to_string(i) + ".dot");
     parts_[i].ExportInstructionGraphs(folder + "/instructions/Part_" + std::to_string(i) + ".dot");
   }
 }
@@ -142,3 +143,10 @@ void PtxProgram::calculateDependencies() {
         part.ReachingDefinitionAnalysis();
     }
 }
+
+void PtxProgram::completeCFGs() {
+    for(auto &part : parts_) {
+        part.completeCFG();
+    }
+}
+
