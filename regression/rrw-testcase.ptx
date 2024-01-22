@@ -1,0 +1,14 @@
+.version 6.0
+.target sm_70
+.address_size 64
+
+.reqntid 256, 1, 1
+{
+	mov.u32 	%r8, %ctaid.x;
+	mov.u32 	%r9, %tid.x;
+	mov.u32		%r10, %r8;
+	mov.u32		%r10, %r9;
+	mov.u32		%r11, %r10;
+
+	ret;
+}

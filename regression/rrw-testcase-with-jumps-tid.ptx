@@ -1,0 +1,23 @@
+.version 6.0
+.target sm_70
+.address_size 64
+
+.reqntid 256, 1, 1
+{
+	bra.uni		LBB0_3;
+
+LBB0_2:
+	shl.b32 	%r10, %r8, 10;
+	shl.b32 	%r11, %r9, 2;
+	or.b32  	%r1, %r11, %r10;
+	bra.uni 	LBB0_1;
+
+LBB0_3:
+	mov.u32 	%r8, %ctaid.x;
+	mov.u32 	%r9, %tid.x;
+	setp.lt.u32 	%p1, %r9, 50
+	@%p1 bra		LBB0_2;
+
+LBB0_1:
+	ret;
+}
