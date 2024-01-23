@@ -1,0 +1,2 @@
+"Filename";"Ptx Version";"Ptx Target";"Ptx Adress Size";"File Instructions";"CTAs";"Thread Count";"Static Instructions";"McCabe";"Dynamic Instruction Count";"FP Instructions";"Executed Instructions";"(Executed instructions/Dynamic Instruction Count)*100";"Divergent Branches";"Branch Efficiency";"Duration (msec)"
+"/home/khonshu/ptx-analyser/resources/all_ptx/PTX/m-r50x1.ptx";"6.0";"sm_70";"64";"36660";"343";"134266";"14963624";"2205";"46505966";"5338521";"2623840";"5.641943";"934";"98.572345";"114573"

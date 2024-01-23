@@ -1,0 +1,2 @@
+"Filename";"Ptx Version";"Ptx Target";"Ptx Adress Size";"File Instructions";"CTAs";"Thread Count";"Static Instructions";"McCabe";"Dynamic Instruction Count";"FP Instructions";"Executed Instructions";"(Executed instructions/Dynamic Instruction Count)*100";"Divergent Branches";"Divergent Branches for each Part";"Branch Efficiency";"Duration (msec)"
+"/home/khonshu/ptx-analyser/resources/all_ptx/PTX/efficientnetb4.ptx";"6.0";"sm_70";"64";"32647";"392";"70485";"6454880";"1160";"4167634";"1014889";"416876";"10.002702";"505";"97.213042";"27255"
